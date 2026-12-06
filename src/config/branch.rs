@@ -8,7 +8,7 @@ use serde_with::skip_serializing_none;
 use crate::config::Scoop;
 
 #[skip_serializing_none]
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 #[allow(clippy::struct_excessive_bools)]
 pub struct BranchConfig {
     #[serde(default, rename = "scoop_branch")]
