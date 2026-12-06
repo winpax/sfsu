@@ -45,44 +45,15 @@ impl Display for VTable {
         let headers = self.object.keys().collect_vec();
         let values = self.object.values().collect_vec();
 
-        let contestants = {
-            let longest_header = headers
-                .iter()
-                .max_by_key(|header| header.len())
-                .map_or("Updated", |x| x.as_str());
-            let default_width = longest_header.len();
+        let header_size = headers
+            .iter()
+            .map(|s| s.len())
+            .max()
+            .unwrap_or("Updated".len());
 
-            let mut v = vec![default_width];
-            v.extend(headers.iter().map(|s| s.len()));
+        let entries = headers.iter().zip(values.iter());
 
-            v
-        };
-
-        let header_lengths: Vec<usize> =
-            headers
-                .iter()
-                .fold(vec![0; headers.len()], |base, element| {
-                    // TODO: Simultaneous iterators
-
-                    headers
-                        .iter()
-                        .enumerate()
-                        .map(|(i, _)| {
-                            let mut contestants = contestants.clone();
-                            contestants.push(base[i]);
-                            contestants.push(element.len());
-
-                            // Safe as we have just pushed at least two items into the vector in the lines above
-                            *contestants.iter().max().expect("minimum two contestants")
-                        })
-                        .collect()
-                });
-
-        let iters = headers.iter().zip(values.iter()).enumerate();
-
-        for (i, (header, element)) in iters {
-            let header_size = header_lengths[i];
-
+        for (header, element) in entries {
             let header = if self.format_headers {
                 Header::new(header).to_string()
             } else {
