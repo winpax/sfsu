@@ -30,10 +30,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: jdx/mise-action@v5
 
       # - name: Verify crate
       #   run: cargo publish --dry-run
