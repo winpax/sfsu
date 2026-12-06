@@ -4,7 +4,16 @@ use syntect::{
 };
 
 fn dump_themes() -> Result<(), Box<dyn std::error::Error>> {
-    let theme_set = ThemeSet::load_from_folder("assets/themes").expect("failed to load theme set");
+    let mut theme_set =
+        ThemeSet::load_from_folder("assets/themes").expect("failed to load theme set");
+
+    for key in theme_set.themes.keys().cloned().collect::<Vec<_>>() {
+        if key != "Catppuccin Mocha" {
+            println!("Removing theme: {}", key);
+            theme_set.themes.remove(&key);
+        }
+    }
+
     println!("Loaded {} themes", theme_set.themes.len());
     dump_to_file(&theme_set, "assets/themes.themedump").expect("failed to dump theme set");
     Ok(())
