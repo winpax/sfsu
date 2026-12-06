@@ -46,8 +46,11 @@ impl Display for VTable {
         let values = self.object.values().collect_vec();
 
         let contestants = {
-            // TODO: Make this dynamic largest header
-            let default_width = "Updated".len();
+            let longest_header = headers
+                .iter()
+                .max_by_key(|header| header.len())
+                .map_or("Updated", |x| x.as_str());
+            let default_width = longest_header.len();
 
             let mut v = vec![default_width];
             v.extend(headers.iter().map(|s| s.len()));
