@@ -138,7 +138,7 @@ sxd-document = { version = "0.3", optional = true }
 sxd-xpath = { version = "0.4", optional = true }
 syntect = { version = "5.3", default-features = false, features = [
 	"parsing",
-	"regex-onig",
+	"regex-fancy",
 	"dump-load",
 ] }
 thiserror = "2.0"
