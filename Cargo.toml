@@ -140,8 +140,6 @@ syntect = { version = "5.3", default-features = false, features = [
 	"parsing",
 	"regex-onig",
 	"dump-load",
-	"default-themes",
-	"default-syntaxes",
 ] }
 thiserror = "2.0"
 tokio = { version = "1.53", features = ["full", "process", "parking_lot"] }
