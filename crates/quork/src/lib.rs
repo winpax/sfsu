@@ -31,9 +31,6 @@ pub mod macros;
 #[cfg(feature = "traits")]
 pub mod traits;
 
-#[cfg(feature = "network")]
-pub mod network;
-
 #[cfg(feature = "sized_string")]
 pub mod sized_string;
 

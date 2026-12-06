@@ -2,8 +2,6 @@
 
 use windows_sys::Win32::Foundation::GetLastError;
 
-#[cfg(feature = "network")]
-pub mod network;
 #[cfg(feature = "root")]
 pub mod root;
 

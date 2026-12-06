@@ -20,12 +20,6 @@ parking_lot = { version = "0.13", optional = true }
 quork-proc = { version = "0.5", path = "../quork-proc", optional = true }
 spin = { version = "0.12", optional = true }
 thiserror = { version = "2.0" }
-
-[target.'cfg(windows)'.dependencies]
-windows = { version = "0.101", features = [
-    "Win32_System_Com",
-    "Win32_Networking_NetworkListManager",
-], optional = true }
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Networking",
@@ -36,12 +30,10 @@ windows-sys = { version = "0.101", features = [
 ] }
 
 [features]
-all = ["macros", "network", "root", "std", "alloc", "traits", "sized_string"]
+all = ["macros", "root", "std", "alloc", "traits", "sized_string"]
 alloc = []
-com = []
 default = ["all"]
 macros = ["quork-proc"]
-network = ["windows", "com"]
 root = []
 sized_string = []
 std = []

@@ -4300,7 +4300,6 @@ dependencies = [
  "quork-proc",
  "spin",
  "thiserror 2.0.21",
- "windows 0.101.0",
  "windows-sys 0.101.0",
 ]
 
