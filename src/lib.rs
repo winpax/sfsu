@@ -41,18 +41,13 @@ pub mod shell;
 pub mod system;
 pub mod version;
 
-use std::{
-    io::IsTerminal,
-    sync::atomic::{AtomicBool, Ordering},
-};
+use std::sync::atomic::AtomicBool;
 
 use clap::Parser;
 
 use arch::Architecture;
-use commands::{Commands, Runnable};
-use contexts::{AnyContext, ScoopContext, User};
-use logging::Logger;
-use validations::Validate;
+use commands::Commands;
+use contexts::{AnyContext, User};
 
 #[cfg(feature = "contexts")]
 use contexts::Global;
@@ -68,8 +63,6 @@ mod versions {
 
 #[macro_use]
 extern crate log;
-
-// TODO: Add dry-run option for debugging
 
 /// Scoop utilities that can replace the slowest parts of Scoop, and run anywhere from 30-100 times faster
 #[derive(Debug, Parser)]
