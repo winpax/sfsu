@@ -19,6 +19,10 @@ name = "url_parsing"
 harness = false
 name = "hashing"
 
+[[bench]]
+harness = false
+name = "bucket"
+
 [profile.release]
 codegen-units = 1
 lto = true
