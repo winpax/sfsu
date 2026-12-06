@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Skip serialising `use_isolated_path`, `root_path` and `global_path` in Scoop if it is set to the default option.
+
 ## [1.18.2]
 
 ### Fixed
