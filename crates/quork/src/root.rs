@@ -16,11 +16,7 @@ pub enum Error {
 /// - On Windows, may return an error if the process elevation cannot be checked
 /// - On Unix-like, no errors will ever be returned
 pub fn is_root() -> Result<bool, Error> {
-    cfg_if::cfg_if! {
-        if #[cfg(windows)] {
-            let root = crate::win::root::is_elevated()?;
-        }
-    };
+    let root = crate::win::root::is_elevated()?;
 
     Ok(root)
 }

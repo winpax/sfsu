@@ -14,27 +14,22 @@ version = "0.9.1"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-cfg-if = "1.0"
-lock_api = { version = "0.5", optional = true }
 parking_lot = { version = "0.13", optional = true }
 quork-proc = { version = "0.5", path = "../quork-proc", optional = true }
-spin = { version = "0.12", optional = true }
-thiserror = { version = "2.0" }
-windows-sys = { version = "0.101", features = [
-    "Win32_Foundation",
-    "Win32_Networking",
-    "Win32_Security",
-    "Win32_Security",
-    "Win32_System_Com",
-    "Win32_System_Threading",
-] }
+thiserror = "2.0"
+windows-sys = { version = "0.101", optional = true }
 
 [features]
 all = ["macros", "root", "std", "alloc", "traits", "sized_string"]
 alloc = []
 default = ["all"]
 macros = ["quork-proc"]
-root = []
+root = [
+    "windows-sys",
+    "windows-sys/Win32_Foundation",
+    "windows-sys/Win32_Security",
+    "windows-sys/Win32_System_Threading",
+]
 sized_string = []
 std = []
 traits = []

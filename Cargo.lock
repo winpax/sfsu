@@ -4294,11 +4294,8 @@ dependencies = [
 name = "quork"
 version = "0.9.1"
 dependencies = [
- "cfg-if",
- "lock_api 0.5.0",
  "parking_lot 0.13.0",
  "quork-proc",
- "spin",
  "thiserror 2.0.21",
  "windows-sys 0.101.0",
 ]
@@ -5312,15 +5309,6 @@ checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "spin"
-version = "0.12.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0134f9043ed38b087ac4f7d4af44c79e2c9e5094421fe3164f435ce585953b10"
-dependencies = [
- "lock_api 0.4.14",
 ]
 
 [[package]]

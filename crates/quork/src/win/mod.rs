@@ -5,8 +5,6 @@ use windows_sys::Win32::Foundation::GetLastError;
 #[cfg(feature = "root")]
 pub mod root;
 
-mod com;
-
 /// A type alias for the result type used in this crate.
 /// It is a `Result` type with the error type set to `Error` by default.
 pub type Result<T, E = Error> = core::result::Result<T, E>;
