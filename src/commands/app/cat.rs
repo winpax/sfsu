@@ -51,7 +51,7 @@ impl super::Command for Args {
 
             for line in LinesWithEndings::from(&manifest_content) {
                 let ranges: Vec<(Style, &str)> = highlighter.highlight_line(line, &ps).unwrap();
-                print!("{}", as_24_bit_terminal_escaped(&ranges[..], true));
+                print!("{}", as_24_bit_terminal_escaped(&ranges[..], false));
             }
 
             // Clear the formatting
