@@ -81,12 +81,7 @@ pub struct Scoop {
     /// be installed, then asks user if they wish to proceed
     pub show_manifest: bool,
 
-    #[serde(
-        default,
-        skip_serializing_if = "Skip::skip",
-        deserialize_with = "shim::deserialise_with",
-        serialize_with = "shim::serialise_with"
-    )]
+    #[serde(default, skip_serializing_if = "Skip::skip")]
     /// Choose scoop shim build
     pub shim: shim::ScoopShim,
 
