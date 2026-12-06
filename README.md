@@ -13,8 +13,6 @@
 > I do not currently have a PC running Windows, and therefore largely can't work on this project anymore.
 > I will continue to update it for any bug fixes or updates needed to maintain parity and compatibility with Scoop,
 > however most of my time will be devoted to other projects for the forseeable future.
-> [hok](https://github.com/chawyehsu/hok) is another project attempting a simlar feat which you may be interested in
-> if this no longer provides what you need.
 
 > [!NOTE]
 > This is still under development. It currently provides faster alternatives to most, but not all, Scoop commands.
@@ -95,14 +93,13 @@ Before you get started make sure you
 
 - [Rust](https://www.rust-lang.org/tools/install) as per [rust-toolchain.toml](rust-toolchain.toml)
   - Prerequisites for the msvc toolchain are also required. This generally means you will need to install Visual Studio.
-- [Just](https://github.com/casey/just)
+- [mise-en-place](https://mise.jdx.dev/)
 - [Powershell](https://github.com/PowerShell/PowerShell)
-- Install [pre-commit](https://pre-commit.com/) to run the pre-commit hooks
 
 #### Build instructions
 
-- Run `just setup`
-- Run `cargo build` to build the project
+- Run `mise i` to ensure all tools are set up
+- Run `mise b` to build the project
 
 ## Long Term Goals
 
