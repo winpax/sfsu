@@ -6,7 +6,7 @@ use clap::Parser;
 pub struct Args;
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()> {
+    fn runner_sync(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()> {
         ctx.config().save()?;
 
         Ok(())

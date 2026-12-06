@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 mod gitoxide;
 pub mod render;
 

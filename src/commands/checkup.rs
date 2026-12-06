@@ -13,7 +13,7 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
         let diagnostics = Diagnostics::collect(ctx)?;
 
         if self.json {

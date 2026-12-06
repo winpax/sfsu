@@ -45,7 +45,7 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
         let value = Arc::new(Mutex::new(Value::default()));
 
         let pb = ProgressBar::new(3).with_style(style(None, None));
@@ -59,26 +59,20 @@ impl super::Command for Args {
         };
 
         let outputs = commands.iter().map(|command| {
-            let command = *command;
-            let this = self.clone();
-            let pb = pb.clone();
-            let value = value.clone();
-            async move {
-                let mut output = String::new();
+            let mut output = String::new();
 
-                match command {
-                    Command::Scoop => this.handle_scoop(ctx, &value, &mut output).await?,
-                    Command::Buckets => this.handle_buckets(ctx, &value, &mut output)?,
-                    Command::Apps => this.handle_packages(ctx, &value, &mut output)?,
-                }
-
-                pb.inc(1);
-
-                anyhow::Ok(output)
+            match command {
+                Command::Scoop => self.handle_scoop(ctx, &value, &mut output)?,
+                Command::Buckets => self.handle_buckets(ctx, &value, &mut output)?,
+                Command::Apps => self.handle_packages(ctx, &value, &mut output)?,
             }
+
+            pb.inc(1);
+
+            anyhow::Ok(output)
         });
 
-        let outputs = futures::future::try_join_all(outputs).await?;
+        let outputs = outputs.collect::<Result<Vec<_>, _>>()?;
 
         pb.finish_and_clear();
 
@@ -96,13 +90,13 @@ impl super::Command for Args {
 }
 
 impl Args {
-    async fn handle_scoop(
+    fn handle_scoop(
         &self,
         ctx: &impl ScoopContext,
         value: &Mutex<Value>,
         output: &mut dyn Write,
     ) -> anyhow::Result<()> {
-        let is_outdated = ctx.outdated().await?;
+        let is_outdated = ctx.outdated()?;
 
         if self.json {
             value.lock()["scoop"] = serde_json::to_value(is_outdated)?;
@@ -229,10 +223,7 @@ impl Args {
 
                 let info_exists = if let Some(ref info) = app.info {
                     // Ignore held packages if the flag is specified and there are no other reasons to show it
-                    if !missing_deps && info == "Held package" && self.ignore_held {
-                        return false;
-                    }
-                    true
+                    !(!missing_deps && info == "Held package" && self.ignore_held)
                 } else {
                     false
                 };

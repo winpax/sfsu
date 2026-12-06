@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Synchronous commands would have increased overhead due to using `async fn`
+
 ## [1.18.2]
 
 ### Fixed

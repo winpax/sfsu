@@ -11,7 +11,7 @@ pub struct Args {
 }
 
 impl super::super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
         self.run_direct(ctx, true)?;
 
         Ok(())

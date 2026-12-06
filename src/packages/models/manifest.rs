@@ -1,6 +1,6 @@
 //! Package manifest
 // TODO: Add documentation
-#![allow(missing_docs)]
+#![allow(missing_docs, dead_code)]
 
 // Thanks to quicktype.io for saving me a lot of time.
 // The names are a bit weird at times but I'll work on that in future.
@@ -574,8 +574,8 @@ impl std::fmt::Display for PackageLicense {
             PackageLicense::Object(LicenseObject {
                 identifier: Some(identifier),
                 ..
-            }) => write!(f, "{identifier}",),
-            PackageLicense::Object(LicenseObject { url: Some(url), .. }) => write!(f, "{url}",),
+            }) => write!(f, "{identifier}"),
+            PackageLicense::Object(LicenseObject { url: Some(url), .. }) => write!(f, "{url}"),
             PackageLicense::Object(_) => write!(f, "Unknown"),
         }
     }

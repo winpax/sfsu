@@ -80,7 +80,8 @@ impl super::Command for Args {
                         let mp = mp.clone();
                         let package_name = package.name();
                         async move {
-                            match DownloadHandle::new::<AsyncClient>(dl, Some(&mp), package_name)
+                            match dl
+                                .begin_download::<AsyncClient>(Some(&mp), package_name)
                                 .await
                             {
                                 Ok(dl) => anyhow::Ok(dl),

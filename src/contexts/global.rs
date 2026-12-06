@@ -116,7 +116,7 @@ impl ScoopContext for Global {
         self.user_context.context_app_path()
     }
 
-    async fn outdated(&self) -> Result<bool, super::Error> {
-        self.user_context.outdated().await
+    fn outdated(&self) -> Result<bool, super::Error> {
+        self.user_context.outdated()
     }
 }

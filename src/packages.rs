@@ -431,8 +431,7 @@ impl Manifest {
     pub fn depends(&self) -> Vec<reference::manifest::Reference> {
         self.depends
             .clone()
-            .map(manifest::SingleOrArray::into_vec)
-            .unwrap_or_default()
+            .map_or_default(manifest::SingleOrArray::into_vec)
     }
 
     /// Gets the manifest from a bucket and manifest name
@@ -952,8 +951,8 @@ mod tests {
             .collect::<Vec<_>>();
 
         manifests.par_iter().for_each(|manifest| {
-            assert!(!unsafe { manifest.name() }.is_empty());
-            assert!(!unsafe { manifest.bucket() }.is_empty());
+            assert_ne!(unsafe { manifest.name() }, "");
+            assert_ne!(unsafe { manifest.bucket() }, "");
 
             // TODO: This is a hack ignore it please ill figure something out for
             let mut found_literally_any_url = false;

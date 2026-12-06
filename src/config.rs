@@ -160,14 +160,6 @@ impl Scoop {
         Ok(config)
     }
 
-    pub fn load_branch() -> std::io::Result<branch::BranchConfig> {
-        branch::BranchConfig::load()
-    }
-
-    pub fn branch(&self) -> &branch::ScoopBranch {
-        &self.branch_config.branch
-    }
-
     #[must_use]
     /// Gets the scoop config path
     ///

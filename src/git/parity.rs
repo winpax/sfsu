@@ -122,33 +122,3 @@ impl Time {
         }
     }
 }
-
-/// A commit, either git2 or gitoxide
-pub enum Commit<'a> {
-    /// A git2 commit
-    Git2(git2::Commit<'a>),
-    /// A gitoxide commit
-    Gitoxide(gix::Commit<'a>),
-}
-
-impl Commit<'_> {
-    /// Get the time of the commit
-    pub fn time(&self) -> Option<Time> {
-        match self {
-            Commit::Git2(commit) => Some(commit.time().into()),
-            Commit::Gitoxide(commit) => commit.time().map(Into::into).ok(),
-        }
-    }
-
-    #[must_use]
-    /// Get the author of the commit
-    pub fn author(&self) -> Option<Signature> {
-        match self {
-            Commit::Git2(commit) => Some(commit.author().into()),
-            Commit::Gitoxide(commit) => commit
-                .author()
-                .ok()
-                .and_then(|author| author.try_into().ok()),
-        }
-    }
-}

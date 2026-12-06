@@ -137,7 +137,7 @@ impl super::ScoopContext for User {
     /// # Errors
     /// - The Scoop app could not be opened as a repository
     /// - The Scoop app could not be checked for updates
-    async fn outdated(&self) -> super::Result<bool> {
+    fn outdated(&self) -> super::Result<bool> {
         let config = self.config();
         let scoop_repo = self.open_repo().expect("scoop repo")?;
 

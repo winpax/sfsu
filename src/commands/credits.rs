@@ -112,7 +112,7 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(self, _: &impl ScoopContext) -> anyhow::Result<()> {
+    fn runner_sync(self, _: &impl ScoopContext) -> anyhow::Result<()> {
         if self.json {
             #[derive(Debug, Clone, Serialize)]
             struct JsonOutput<'a> {

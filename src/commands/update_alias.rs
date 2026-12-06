@@ -13,10 +13,10 @@ pub struct ArgsWrapper {
 }
 
 impl super::Command for ArgsWrapper {
-    async fn runner(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()> {
+    fn runner_sync(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()> {
         eprintln_yellow!(
             "Updating apps is not yet supported and will be added in a future release."
         );
-        bucket::update::Args::runner_internal(self.args, ctx, true).await
+        bucket::update::Args::runner_internal(self.args, ctx, true)
     }
 }

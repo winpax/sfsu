@@ -76,7 +76,24 @@ pub trait Command {
 
     const DEPRECATED: Option<DeprecationWarning> = None;
 
-    async fn runner(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>;
+    fn runner(
+        self,
+        ctx: &impl ScoopContext<Config = config::Scoop>,
+    ) -> impl Future<Output = anyhow::Result<()>>
+    where
+        Self: Sized,
+    {
+        std::future::ready(self.runner_sync(ctx))
+    }
+
+    fn runner_sync(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>
+    where
+        Self: Sized,
+    {
+        // explicit use to avoid renaming the variable or causing a warning
+        let _ = ctx;
+        Ok(())
+    }
 }
 
 pub trait CommandRunner: Command {

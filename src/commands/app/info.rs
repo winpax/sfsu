@@ -150,10 +150,7 @@ impl Args {
                         })
                         .join(" | "),
                 }),
-            notes: manifest
-                .notes
-                .map(|notes| notes.to_string())
-                .unwrap_or_default(),
+            notes: manifest.notes.map_or_default(|notes| notes.to_string()),
             installed: NicerBool::new(install_path.is_some()),
             shortcuts: manifest.install_config.shortcuts.map(Into::into),
             updated_at: updated_at.map(|time| time.to_string()),
