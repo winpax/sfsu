@@ -57,7 +57,6 @@ v2 = []
 [dependencies]
 anyhow = "1.0"
 base64 = { version = "0.23", optional = true }
-bat = { version = "0.27", default-features = false, features = ["regex-onig"] }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
 cfg-if = "1.0"
@@ -137,6 +136,7 @@ shadow-rs = "2.0"
 strum = { version = "0.28", features = ["derive"] }
 sxd-document = { version = "0.3", optional = true }
 sxd-xpath = { version = "0.4", optional = true }
+syntect = "5.3.0"
 thiserror = "2.0"
 tokio = { version = "1.53", features = ["full", "process", "parking_lot"] }
 tokio-util = { version = "0.7", features = ["codec"], optional = true }
