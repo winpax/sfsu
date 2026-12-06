@@ -768,15 +768,14 @@ mod tests {
         #[values(
             "extras/googlechrome",
             "extras/springboot",
-            // TODO: Re-enable test when the manifest is fixed
-            // "extras/keepass",
+            "extras/keepass",
             "extras/winscp",
             "extras/hwinfo",
             "extras/firefox",
             "extras/sfsu",
             "extras/vcredist-aio",
-            // "extras/ungoogled-chromium",
-            // "main/imagemagick"
+            "extras/ungoogled-chromium",
+            "main/imagemagick"
         )]
         package: &str,
     ) -> anyhow::Result<()> {

@@ -309,7 +309,6 @@ impl Bucket {
             .collect())
     }
 
-    // TODO: Check if calling this for every single bucket is slow
     /// Check if the current bucket is used
     ///
     /// # Errors
