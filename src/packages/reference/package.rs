@@ -126,8 +126,6 @@ impl Reference {
     /// - If the bucket is not valid
     /// - If the bucket is not found
     pub async fn manifest(&self, ctx: &impl ScoopContext) -> Result<Manifest, Error> {
-        // TODO: Map output to fix version
-
         let mut manifest = if {
             cfg_if::cfg_if! {
                 if #[cfg(feature = "manifest-hashes")] {

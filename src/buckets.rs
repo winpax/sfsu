@@ -7,6 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use rayon::prelude::*;
 use regex::Regex;
 
 pub(crate) mod known {
@@ -141,8 +142,7 @@ impl Bucket {
     pub fn list_packages(&self) -> packages::Result<Vec<Manifest>> {
         let packages = self.list_package_paths()?;
 
-        // TODO: Use rayon here
-        packages.into_iter().map(Manifest::from_path).collect()
+        packages.par_iter().map(Manifest::from_path).collect()
     }
 
     /// List all packages contained within this bucket, ignoring invalid buckets
@@ -153,9 +153,8 @@ impl Bucket {
     pub fn list_packages_unchecked(&self) -> packages::Result<Vec<Manifest>> {
         let packages = self.list_package_paths()?;
 
-        // TODO: Use rayon here
         Ok(packages
-            .into_iter()
+            .par_iter()
             .filter_map(|path| Manifest::from_path(path).ok())
             .collect())
     }
