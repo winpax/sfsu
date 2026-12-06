@@ -29,18 +29,18 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(
+    fn runner_sync(
         self,
         ctx: &impl ScoopContext<Config = crate::config::Scoop>,
     ) -> anyhow::Result<()> {
-        self.runner_internal(ctx, false).await
+        self.runner_internal(ctx, false)
     }
 }
 
 impl Args {
     const FINISH_MESSAGE: &'static str = "✅";
 
-    pub async fn runner_internal(
+    pub fn runner_internal(
         self,
         ctx: &impl ScoopContext,
         update_scoop: bool,
@@ -56,7 +56,7 @@ impl Args {
             .unwrap_or(0);
 
         // Force checkout to the config's branch
-        _ = ctx.outdated().await?;
+        _ = ctx.outdated()?;
 
         // Only update scoop if `update_scoop` flag is set
         let scoop_changelog = update_scoop

@@ -135,8 +135,7 @@ impl<'a, 'c, C: ScoopContext> Runner<'a, 'c, C> {
             .args
             .clone()
             .map(|args| args.into_substituted(&substitutions, false))
-            .map(SingleOrArray::into_vec)
-            .unwrap_or_default()
+            .map_or_default(SingleOrArray::into_vec)
     }
 
     pub(crate) fn is_powershell(&self) -> bool {

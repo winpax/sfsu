@@ -257,7 +257,7 @@ impl Args {
             return Ok(());
         }
 
-        let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name,);
+        let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name);
 
         if let SearchType::FileHash(hash) = manifest.search_type {
             use std::fmt::Write;

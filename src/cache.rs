@@ -230,10 +230,7 @@ impl Handle {
         let hashes = manifest
             .install_config(arch)
             .hash
-            .map(SingleOrArray::into_vec)
-            // .map(|hash| hash.map(Hash::hash_type).to_vec())
-            .unwrap_or_default()
-            .into_iter();
+            .map_or_default(SingleOrArray::into_vec);
 
         Ok(download_urls
             .zip(hashes)
@@ -258,8 +255,9 @@ impl Handle {
     pub async fn begin_download<T: ClientLike<reqwest::Client>>(
         self,
         mp: Option<&MultiProgress>,
+        package: Option<String>,
     ) -> Result<DownloadHandle, Error> {
-        DownloadHandle::new::<T>(self, mp, None).await
+        DownloadHandle::new::<T>(self, mp, package).await
     }
 }
 

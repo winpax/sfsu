@@ -91,11 +91,7 @@ impl Display for VTable {
             } else if let Some(array) = element.as_array() {
                 array
                     .iter()
-                    .map(|v| {
-                        v.as_str()
-                            .map(std::string::ToString::to_string)
-                            .unwrap_or_default()
-                    })
+                    .map(|v| v.as_str().map_or_default(std::string::ToString::to_string))
                     .collect::<Vec<String>>()
                     .join(", ")
             } else {

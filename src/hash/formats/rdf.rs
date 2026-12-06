@@ -51,11 +51,9 @@ pub fn parse_xml(input: impl AsRef<[u8]>, file_name: impl AsRef<str>) -> Result<
                 }
             }
 
-            Ok(Event::Text(e)) => {
-                if hash_tag.is_some() {
-                    hash = Some(e.to_string());
-                    break;
-                }
+            Ok(Event::Text(e)) if hash_tag.is_some() => {
+                hash = Some(e.to_string());
+                break;
             }
 
             _ => (),

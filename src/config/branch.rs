@@ -37,6 +37,7 @@ mod config {
             Ok(config)
         }
 
+        #[allow(dead_code)]
         pub fn load_branch() -> std::io::Result<super::ScoopBranch> {
             let config = Self::load()?;
 

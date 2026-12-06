@@ -13,7 +13,6 @@ use crate::{config, git, proxy::Proxy};
 mod global;
 mod user;
 
-use futures::Future;
 pub use global::Global;
 pub use user::User;
 
@@ -233,7 +232,6 @@ pub trait ScoopContext: Clone + Send + Sync + 'static {
         &crate::buckets::known::BUCKETS
     }
 
-    #[must_use]
     /// Check if the context is outdated
     ///
     /// This may manifest in different ways, depending on the context
@@ -241,9 +239,8 @@ pub trait ScoopContext: Clone + Send + Sync + 'static {
     /// For [`User`] and [`Global`], this will check if the Scoop repository is outdated
     /// and return `true` if it is.
     ///
-    /// For implementors, this should return `true` if your provider is outdated. For example,
-    /// the binary which hooks into this trait will return `true` if there is a newer version available.
-    fn outdated(&self) -> impl Future<Output = Result<bool, Error>>;
+    /// For implementors, this should return `true` if your provider is outdated.
+    fn outdated(&self) -> Result<bool, Error>;
 }
 
 #[derive(Debug, Clone)]
@@ -382,10 +379,10 @@ impl ScoopContext for AnyContext {
         }
     }
 
-    async fn outdated(&self) -> Result<bool, Error> {
+    fn outdated(&self) -> Result<bool, Error> {
         match self {
-            AnyContext::User(user) => user.outdated().await,
-            AnyContext::Global(global) => global.outdated().await,
+            AnyContext::User(user) => user.outdated(),
+            AnyContext::Global(global) => global.outdated(),
         }
     }
 }

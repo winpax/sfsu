@@ -34,18 +34,6 @@ pub(crate) mod hash_serde;
 pub mod substitutions;
 pub(crate) mod url_ext;
 
-/// Decode a hex string into bytes
-///
-/// # Errors
-/// - Parse hex string to integer
-/// - Convert chunk to utf8 string
-pub fn decode_hex(hex: &str) -> Result<Vec<u8>, Error> {
-    hex.as_bytes()
-        .chunks(2)
-        .map(|chunk| Ok(u8::from_str_radix(std::str::from_utf8(chunk)?, 16)?))
-        .collect()
-}
-
 #[must_use]
 /// Encode bytes into a hex string
 pub fn encode_hex(bytes: &[u8]) -> String {
@@ -382,7 +370,7 @@ impl Hash {
             let cache_handles = Handle::open_manifest(ctx.cache_path(), manifest, arch)?;
 
             let downloaders = cache_handles.into_iter().map(|handle| async move {
-                DownloadHandle::new::<AsyncClient>(handle, None, None).await
+                handle.begin_download::<AsyncClient>(None, None).await
             });
             let downloaders = futures::future::try_join_all(downloaders).await?;
 

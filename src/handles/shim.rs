@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 //! Shim handles
 
 use std::path::{Path, PathBuf};

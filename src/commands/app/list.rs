@@ -93,7 +93,7 @@ impl SortBy {
 }
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
         let mut outputs = Info::list_installed(ctx, self.bucket.as_ref())?;
 
         outputs.par_sort_unstable_by(|a, b| self.sort_by.sort(a, b, self.descending));

@@ -243,8 +243,6 @@ async fn main() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use itertools::Itertools;
-
     use crate::{
         contexts::{ScoopContext, User},
         packages::{self, CreateManifest, InstallManifest},
@@ -268,6 +266,6 @@ mod tests {
                     Err(_) => None,
                 }
             })
-            .collect_vec();
+            .for_each(drop);
     }
 }

@@ -116,8 +116,7 @@ impl MatchedManifest {
                     .architecture
                     .merge_default(manifest.install_config.clone(), arch)
                     .bin
-                    .map(|b| b.to_vec())
-                    .unwrap_or_default()
+                    .map_or_default(|b| b.to_vec())
             },
             mode,
         );
@@ -237,7 +236,7 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
         let (bucket, raw_pattern) =
             if let Some((bucket, raw_pattern)) = self.pattern.split_once('/') {
                 warn!("bucket/package syntax is deprecated. Please use the --bucket flag instead");

@@ -15,7 +15,7 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
+    fn runner_sync(self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
         let path = ctx.buckets_path().join(&self.name);
 
         if !path.exists() {
@@ -42,7 +42,7 @@ impl super::Command for Args {
         };
 
         if response {
-            tokio::fs::remove_dir_all(path).await?;
+            std::fs::remove_dir_all(path)?;
         }
 
         Ok(())
