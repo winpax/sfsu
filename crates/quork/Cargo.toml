@@ -35,9 +35,6 @@ windows-sys = { version = "0.101", features = [
     "Win32_System_Threading",
 ] }
 
-[target.'cfg(unix)'.dependencies]
-nix = { version = "0.32", features = ["user"] }
-
 [features]
 all = ["macros", "network", "root", "std", "alloc", "traits", "sized_string"]
 alloc = []

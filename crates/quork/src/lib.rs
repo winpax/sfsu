@@ -6,6 +6,9 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
+#[cfg(not(windows))]
+compile_error!("quork only supports Windows at this time");
+
 pub mod prelude {
     //! `use quork::prelude::*` To include common helpful items
 
@@ -21,9 +24,6 @@ pub mod prelude {
 
 #[cfg(windows)]
 pub mod win;
-
-#[cfg(unix)]
-pub mod unix;
 
 #[cfg(feature = "macros")]
 pub mod macros;

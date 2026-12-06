@@ -19,8 +19,6 @@ pub fn is_root() -> Result<bool, Error> {
     cfg_if::cfg_if! {
         if #[cfg(windows)] {
             let root = crate::win::root::is_elevated()?;
-        } else if #[cfg(unix)] {
-            let root = crate::unix::root::is_root();
         }
     };
 
