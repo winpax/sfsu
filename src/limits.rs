@@ -18,6 +18,7 @@ pub struct RateLimiter {
 }
 
 impl RateLimiter {
+    #[must_use]
     pub fn new(rate: u64, reset: Duration) -> Self {
         Self {
             rate,

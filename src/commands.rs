@@ -207,6 +207,7 @@ impl Runnable for Commands {
 }
 
 impl CommandHooks {
+    #[must_use]
     pub const fn command<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",
@@ -240,6 +241,7 @@ impl CommandHooks {
         }
     }
 
+    #[must_use]
     pub const fn hook<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",

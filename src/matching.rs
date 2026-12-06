@@ -77,6 +77,7 @@ impl PatternMatcher {
         Ok(PatternMatcher::Glob(glob.compile_matcher()))
     }
 
+    #[must_use]
     pub fn is_match(&self, input: &str) -> bool {
         match self {
             PatternMatcher::Regex(regex) => regex.is_match(input),

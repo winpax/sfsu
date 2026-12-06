@@ -45,6 +45,7 @@ impl Author {
         self
     }
 
+    #[must_use]
     pub fn signature(&self) -> &Signature {
         &self.signature
     }
