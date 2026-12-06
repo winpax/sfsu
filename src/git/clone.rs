@@ -34,7 +34,7 @@ use gix::{
 /// Clone error
 pub enum Error {
     #[error("{0}")]
-    Gix(#[from] gix_error::Error),
+    Gix(#[from] gix::Error),
     #[error("No pack received from remote")]
     NoPackReceived,
 }

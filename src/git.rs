@@ -25,7 +25,7 @@ pub enum Error {
     #[error("Git error: {0}")]
     Git2(#[from] git2::Error),
     #[error("Gix error: {0}")]
-    Gitoxide(#[from] gix_error::Error),
+    Gitoxide(#[from] gix::Error),
     #[error("No remote named {0}")]
     MissingRemote(String),
     #[error("Missing head in remote")]

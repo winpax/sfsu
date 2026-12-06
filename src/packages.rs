@@ -172,7 +172,7 @@ pub enum Error {
     #[error("Could not find executable in path: {0}")]
     MissingInPath(#[from] which::Error),
     #[error("Gitoxide error: {0}")]
-    Gitoxide(#[from] gix_error::Error),
+    Gitoxide(#[from] gix::Error),
     #[error("Git delta did not have a path")]
     DeltaNoPath,
     #[error("Cannot find git commit where package was updated")]
@@ -707,7 +707,7 @@ impl Manifest {
                     .starts_with(unsafe { self.name() })
                 {
                     changed = true;
-                    return Ok::<_, gix_error::Error>(Action::Break(()));
+                    return Ok::<_, gix::Error>(Action::Break(()));
                 }
 
                 Ok(Action::Continue(()))
@@ -773,7 +773,7 @@ impl Manifest {
                                 .starts_with(unsafe { self.name() })
                             {
                                 matches = true;
-                                Ok::<_, gix_error::Error>(Action::Break(()))
+                                Ok::<_, gix::Error>(Action::Break(()))
                             } else {
                                 Ok(Action::Continue(()))
                             }
