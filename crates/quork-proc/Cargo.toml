@@ -7,7 +7,6 @@ homepage = "https://github.com/jewlexx/quork.git"
 license = "MIT"
 name = "quork-proc"
 repository = "https://github.com/jewlexx/quork.git"
-rust-version = "1.70.0"
 version = "0.5.0"
 
 [lib]
