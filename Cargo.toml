@@ -1,3 +1,6 @@
+[workspace]
+members = ["crates/*"]
+
 [package]
 authors = ["Juliette Cordor <me@cordor.dev>"]
 description = "Stupid Fast Scoop Utils"
@@ -104,7 +107,7 @@ prodash = { version = "31", features = [
 	"render-line-crossterm",
 ] }
 quick-xml = { version = "0.42", optional = true, features = ["serialize"] }
-quork = { version = "0.9", default-features = false, features = [
+quork = { version = "0.9", path = "./crates/quork", default-features = false, features = [
 	"traits",
 	"macros",
 	"root",
