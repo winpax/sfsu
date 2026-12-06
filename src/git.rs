@@ -3,14 +3,13 @@
 use std::{ffi::OsStr, fmt::Display, path::Path, process::Command, sync::atomic::AtomicBool};
 
 use gix::{
-    Commit, ObjectId, Repository, bstr::BStr, remote::ref_map, revision::walk::Sorting,
+    Commit, ObjectId, Repository, remote::ref_map, revision::walk::Sorting,
     traverse::commit::simple::CommitTimeOrder,
 };
 
 use crate::{buckets::Bucket, contexts::ScoopContext};
 
 pub mod clone;
-pub mod errors;
 pub mod options;
 pub mod parity;
 mod pull;
@@ -25,8 +24,8 @@ pub enum Error {
     GitParent,
     #[error("Git error: {0}")]
     Git2(#[from] git2::Error),
-    #[error("{0}")]
-    Gitoxide(Box<errors::GixError>),
+    #[error("Gix error: {0}")]
+    Gitoxide(#[from] gix_error::Error),
     #[error("No remote named {0}")]
     MissingRemote(String),
     #[error("Missing head in remote")]

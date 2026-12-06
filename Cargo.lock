@@ -1854,6 +1854,7 @@ version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50ad6c42fa50280f382026ff838a8afa7ab2ad83e92349cab4392972baae69cd"
 dependencies = [
+ "anyhow",
  "bstr",
 ]
 
@@ -5153,6 +5154,7 @@ dependencies = [
  "futures",
  "git2 0.21.0",
  "gix",
+ "gix-error",
  "gix-object",
  "glob",
  "hashbrown 0.17.2",
