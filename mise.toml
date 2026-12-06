@@ -32,4 +32,4 @@ flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 run = "cargo r -p dumps"
 
 [tasks.ci]
-depends = ["check", "build:all", "release:all"]
+depends = ["generate-dumps", "check", "build:all", "release:all"]
