@@ -9,7 +9,6 @@ use crate::contexts::Error;
 /// Supported architectures
 pub enum Architecture {
     #[serde(rename = "arm64")]
-    #[serde(rename = "arm64")]
     /// 64 bit Arm
     Arm64,
     /// 64 bit

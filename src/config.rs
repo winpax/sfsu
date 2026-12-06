@@ -42,13 +42,8 @@ pub struct Scoop {
     /// This configuration is useful for custom forks of scoop, or a scoop replacement
     pub repo: repo::ScoopRepo,
 
-    #[serde(default, rename = "scoop_branch")]
-    /// Allow to use different branch than master
-    ///
-    /// Could be used for testing specific functionalities before released into all users
-    ///
-    /// If you want to receive updates earlier to test new functionalities use develop (see: <https://github.com/ScoopInstaller/Scoop/issues/2939>)
-    pub branch: branch::ScoopBranch,
+    #[serde(flatten)]
+    pub branch_config: branch::BranchConfig,
 
     /// By default, we will use the proxy settings from Internet Options, but with anonymous authentication.
     ///
@@ -163,6 +158,14 @@ impl Scoop {
         let config: Self = serde_json::from_str(&config)?;
 
         Ok(config)
+    }
+
+    pub fn load_branch() -> std::io::Result<branch::BranchConfig> {
+        branch::BranchConfig::load()
+    }
+
+    pub fn branch(&self) -> &branch::ScoopBranch {
+        &self.branch_config.branch
     }
 
     #[must_use]
