@@ -20,7 +20,6 @@ use crate::{
 
 #[derive(Debug, Clone, Parser)]
 #[allow(clippy::struct_excessive_bools)]
-// TODO: Pass architecture
 /// Display information about a package
 pub struct Args {
     #[clap(help = "The package to get info from")]
@@ -39,6 +38,9 @@ pub struct Args {
 
     #[clap(short = 'E', long, help = "Show `Updated by` user emails")]
     hide_emails: bool,
+
+    #[clap(from_global)]
+    arch: Architecture,
 
     #[clap(from_global)]
     json: bool,
@@ -87,7 +89,7 @@ impl super::Command for Args {
         };
 
         for manifest in manifests {
-            self.print_manifest(ctx, manifest, Architecture::ARCH)?;
+            self.print_manifest(ctx, manifest, self.arch)?;
         }
 
         Ok(())

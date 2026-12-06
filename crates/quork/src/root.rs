@@ -20,5 +20,3 @@ pub fn is_root() -> Result<bool, Error> {
 
     Ok(root)
 }
-
-// TODO: Platform agnostic Uid struct?

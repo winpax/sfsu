@@ -55,7 +55,6 @@ impl<T> Truncate<T> {
 
 impl<T: fmt::Display> fmt::Display for Truncate<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // TODO: Remove string allocation here?
         let truncated = &self
             .data
             .to_string()

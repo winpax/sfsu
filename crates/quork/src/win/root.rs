@@ -20,7 +20,6 @@ pub fn is_elevated() -> Result<bool> {
     unsafe {
         let mut token = INVALID_HANDLE_VALUE;
 
-        // TODO: Handle errors better
         let elevated = {
             if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
                 return Err(Error::ProcessToken);
