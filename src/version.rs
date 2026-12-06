@@ -136,8 +136,6 @@ impl Version {
             }
         }
 
-        // TODO: Add custom matches for version
-
         map
     }
 }

@@ -289,7 +289,6 @@ where
         let contents = std::fs::read_to_string(path)?;
 
         Self::from_str(contents)
-            // TODO: Maybe figure out a better approach to this, but it works for now
             .map(|s| s.with_name(path).with_bucket(path))
             .map_err(|e| Error::ParsingManifest(path.display().to_string(), e))
     }
@@ -582,7 +581,7 @@ impl Manifest {
 
         let autoupdate = self.autoupdate.as_ref().ok_or(Error::MissingAutoUpdate)?;
 
-        // TODO: This sets the same hash and url for all architectures
+        // NOTE: This sets the same hash and url for all architectures
         for arch in crate::Architecture::VARIANTS {
             let arch_autoupdate = autoupdate
                 .architecture
@@ -633,7 +632,7 @@ impl Manifest {
             };
 
             if let Some(arch_config) = &mut self.architecture {
-                // TODO: This sets the same hash and url for all architectures
+                // NOTE: This sets the same hash and url for all architectures
                 Self::update_field(
                     arch_field!(arch => arch_config.hash as mut),
                     &mut self.install_config.hash,
@@ -743,7 +742,6 @@ impl Manifest {
             // .skip(1)
             .find_map(|info| {
                 let find_commit = || {
-                    // TODO: Add tests using personal bucket to ensure that different methods return the same info
                     let info = info.map_err(git::Error::from)?;
                     let commit = info.object().map_err(git::Error::from)?;
 
