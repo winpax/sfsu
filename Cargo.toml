@@ -84,7 +84,6 @@ gix = { version = "0.91", features = [
 gix-object = "0.67"
 glob = "0.3"
 hashbrown = "0.17"
-heck = "0.5"
 human-panic = "2.0"
 indexmap = { version = "2.14", features = ["rayon"] }
 indicatif = { version = "0.18", features = [
@@ -93,7 +92,6 @@ indicatif = { version = "0.18", features = [
 	"rayon",
 ] }
 itertools = "0.15"
-konst = "0.4"
 log = { version = "0.4", features = ["std"] }
 md-5 = "0.11"
 mockall = "0.15"
@@ -111,7 +109,6 @@ quork = { version = "0.9", default-features = false, features = [
 	"macros",
 	"root",
 ] }
-rand = "0.10"
 ratatui = { version = "0.30", features = ["macros"] }
 rayon = "1.10"
 regex = "1.12"
