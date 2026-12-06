@@ -4,8 +4,8 @@ use crate::{contexts::ScoopContext, packages::reference::package};
 use clap::Parser;
 use syntect::{
     easy::HighlightLines,
-    highlighting::{Style, Theme, ThemeSet},
-    parsing::{SyntaxDefinition, SyntaxReference, SyntaxSet, SyntaxSetBuilder},
+    highlighting::{Style, ThemeSet},
+    parsing::SyntaxSet,
     util::{LinesWithEndings, as_24_bit_terminal_escaped},
 };
 
