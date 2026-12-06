@@ -4,6 +4,52 @@ use std::{convert::Infallible, fmt::Display, str::FromStr};
 
 use serde::{Deserialize, Serialize};
 
+use mockall_double::double;
+
+mod config {
+    use serde::{Deserialize, Serialize};
+    use serde_with::skip_serializing_none;
+
+    use crate::config::Scoop;
+
+    #[skip_serializing_none]
+    #[derive(Debug, Default, Clone, Serialize, Deserialize)]
+    #[allow(clippy::struct_excessive_bools)]
+    pub struct BranchConfig {
+        #[serde(default, rename = "scoop_branch")]
+        /// Allow to use different branch than master
+        ///
+        /// Could be used for testing specific functionalities before released into all users
+        ///
+        /// If you want to receive updates earlier to test new functionalities use develop (see: <https://github.com/ScoopInstaller/Scoop/issues/2939>)
+        pub branch: super::ScoopBranch,
+    }
+
+    #[mockall::automock]
+    impl BranchConfig {
+        pub fn load() -> std::io::Result<Self> {
+            let config_path = Scoop::get_path();
+
+            let config = std::fs::read_to_string(config_path)?;
+
+            let config: Self = serde_json::from_str(&config)?;
+
+            Ok(config)
+        }
+
+        pub fn load_branch() -> std::io::Result<super::ScoopBranch> {
+            let config = Self::load()?;
+
+            Ok(config.branch)
+        }
+    }
+}
+
+#[double]
+pub use config::BranchConfig as BranchConfigMockable;
+
+pub use config::BranchConfig;
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 /// Which Scoop branch to use
 pub enum ScoopBranch {

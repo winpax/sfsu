@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE depends=[
+#MISE 	"build --target {{ usage.arch }}{{ vars.target }} --profile release",
+#MISE ]
+#USAGE flag "--arch <arch>" help="Release for the given architecture" default="x86_64"
+#USAGE flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
+
+mkdir -p release
+TARGET_FILE="./release/sfsu-$CARGO_BUILD_TARGET.exe"
+cp ./target/$CARGO_BUILD_TARGET/release/sfsu.exe "$TARGET_FILE"
+mise run hash "$TARGET_FILE"

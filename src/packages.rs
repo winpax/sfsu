@@ -17,11 +17,7 @@ use crate::{
     Architecture,
     buckets::{self, Bucket},
     contexts::ScoopContext,
-    git::{
-        self, Repo,
-        errors::{self, GixError},
-        parity::Signature,
-    },
+    git::{self, Repo, parity::Signature},
 };
 
 #[cfg(feature = "manifest-hashes")]
@@ -176,7 +172,7 @@ pub enum Error {
     #[error("Could not find executable in path: {0}")]
     MissingInPath(#[from] which::Error),
     #[error("Gitoxide error: {0}")]
-    Gitoxide(#[from] Box<errors::GixError>),
+    Gitoxide(#[from] gix::Error),
     #[error("Git delta did not have a path")]
     DeltaNoPath,
     #[error("Cannot find git commit where package was updated")]
@@ -200,12 +196,6 @@ pub enum Error {
     MissingArchAutoUpdate,
     #[error("Commit did not have a parent")]
     MissingParent,
-}
-
-impl From<errors::GixError> for Error {
-    fn from(value: errors::GixError) -> Self {
-        Self::Gitoxide(Box::new(value))
-    }
 }
 
 /// The result type for package operations
@@ -694,7 +684,7 @@ impl Manifest {
     /// # Errors
     /// - Git2 errors
     pub fn commit_diff_matches(&self, commit: &gix::Commit<'_>) -> Result<bool> {
-        let tree = commit.tree().map_err(GixError::from)?;
+        let tree = commit.tree()?;
         let parent_tree = commit
             .parent_ids()
             .find_map(|parent| {
@@ -708,8 +698,7 @@ impl Manifest {
 
         let mut changed = false;
 
-        tree.changes()
-            .map_err(GixError::from)?
+        tree.changes()?
             .for_each_to_obtain_tree(&parent_tree, |change| {
                 // Check if the changed file's location starts with the manifest name
                 if change
@@ -718,12 +707,11 @@ impl Manifest {
                     .starts_with(unsafe { self.name() })
                 {
                     changed = true;
-                    return Ok::<_, GixError>(Action::Break(()));
+                    return Ok::<_, gix::Error>(Action::Break(()));
                 }
 
                 Ok(Action::Continue(()))
-            })
-            .map_err(GixError::from)?;
+            })?;
 
         // Given that the diffoptions ensure that we only match the specific manifest
         // we are safe to return as soon as we find a commit thats changed anything
@@ -768,13 +756,11 @@ impl Manifest {
                     let mut matches = false;
 
                     let other = info.parent_ids().next().ok_or(Error::MissingParent)?;
-                    let other = other.object().map_err(git::Error::from)?;
-                    let other_tree = other.peel_to_tree().map_err(git::Error::from)?;
+                    let other = other.object()?;
+                    let other_tree = other.peel_to_tree()?;
                     commit
-                        .tree()
-                        .map_err(git::Error::from)?
-                        .changes()
-                        .map_err(git::Error::from)?
+                        .tree()?
+                        .changes()?
                         .for_each_to_obtain_tree(&other_tree, |change| {
                             debug!(
                                 "Checking change: {:?} at location: {}",
@@ -787,12 +773,11 @@ impl Manifest {
                                 .starts_with(unsafe { self.name() })
                             {
                                 matches = true;
-                                Ok::<_, Error>(Action::Break(()))
+                                Ok::<_, gix::Error>(Action::Break(()))
                             } else {
                                 Ok(Action::Continue(()))
                             }
-                        })
-                        .map_err(git::Error::from)?;
+                        })?;
 
                     if matches {
                         return Ok(commit);
@@ -811,14 +796,9 @@ impl Manifest {
             })
             .ok_or(Error::NoUpdatedCommit)??;
 
-        let date_time = git::parity::Time::from(
-            updated_commit
-                .time()
-                .map_err(git::errors::GixError::from)
-                .map_err(Box::new)?,
-        )
-        .to_datetime()
-        .ok_or(Error::InvalidTime)?;
+        let date_time = git::parity::Time::from(updated_commit.time()?)
+            .to_datetime()
+            .ok_or(Error::InvalidTime)?;
 
         let author_wrapped =
             Signature::try_from(updated_commit.author().map_err(git::Error::from)?)

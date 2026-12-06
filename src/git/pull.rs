@@ -24,10 +24,7 @@ use gix::{
     remote::{self, fetch::Shallow},
 };
 
-use crate::{
-    contexts::ScoopContext,
-    git::{self, errors::GixError},
-};
+use crate::contexts::ScoopContext;
 
 pub type ProgressCallback<'a> = &'a dyn Fn(git2::Progress<'_>, bool) -> bool;
 
@@ -61,7 +58,7 @@ fn do_fetch<'a>(
 fn gix_do_fetch(
     remote: &mut gix::Remote<'_>,
     ref_specs: &[&str],
-) -> Result<remote::fetch::Outcome, GixError> {
+) -> Result<remote::fetch::Outcome, gix::Error> {
     remote.replace_refspecs(ref_specs, remote::Direction::Fetch)?;
 
     let outcome = remote
@@ -190,11 +187,7 @@ pub fn pull(
 ) -> Result<(), crate::git::Error> {
     let remote_name = remote.unwrap_or("origin");
     let remote_branch = branch.unwrap_or("master");
-    let mut remote = repo
-        .gitoxide()
-        .find_remote(remote_name)
-        .map_err(git::errors::GixError::from)
-        .map_err(git::Error::from)?;
+    let mut remote = repo.gitoxide().find_remote(remote_name)?;
 
     gix_do_fetch(&mut remote, &[remote_branch])?;
 

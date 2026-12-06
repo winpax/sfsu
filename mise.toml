@@ -1,0 +1,32 @@
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+
+[tools]
+python = "3.14"
+
+[tasks.check]
+alias = "c"
+run = "cargo clippy"
+
+[tasks."build:all"]
+run = [
+	{ task = "build --target x86_64{{ vars.target }}" },
+	{ task = "build --target i686{{ vars.target }}" },
+	{ task = "build --target aarch64{{ vars.target }}" },
+]
+usage = '''
+flag "--beta" help="Build with the beta feature enabled" env="BETA_BUILD"
+'''
+
+[tasks."release:all"]
+run = [
+	{ task = "release --arch x86_64" },
+	{ task = "release --arch i686" },
+	{ task = "release --arch aarch64" },
+]
+usage = '''
+flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
+'''
+
+[tasks.ci]
+depends = ["check", "build:all", "release:all"]
