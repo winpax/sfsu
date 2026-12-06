@@ -125,7 +125,7 @@ pub struct Scoop {
     /// Ref: <https://docs.microsoft.com/dotnet/api/system.datetime.parse?view=netframework-4.5>
     pub hold_update_until: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Skip::skip")]
     /// When set to `true` (default), Scoop will use `SCOOP_PATH` environment variable to store apps' `PATH`s.
     ///
     /// When set to arbitrary non-empty string, Scoop will use that string as the environment variable name instead.
