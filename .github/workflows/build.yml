@@ -46,18 +46,18 @@ jobs:
       #       throw "Version mismatch: tag=$tag, Cargo.toml=$version"
       #     }
 
-      - name: Publish to crates.io
-        if: ${{ !github.event.release.prerelease }}
-        run: cargo publish
-        continue-on-error: true
+      # - name: Publish to crates.io
+      #   if: ${{ !github.event.release.prerelease }}
+      #   run: cargo publish
+      #   continue-on-error: true
 
       - name: Build and Package
         if: ${{ !github.event.release.prerelease }}
-        run: just release-all
+        run: mise run release:all
 
       - name: Beta Build and Package
         if: ${{ github.event.release.prerelease }}
-        run: just beta-release-all
+        run: mise run release:all --beta
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7
