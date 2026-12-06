@@ -1,6 +1,6 @@
-use std::str::FromStr;
+use std::{fmt::Display, str::FromStr};
 
-use globset::{Glob, GlobMatcher};
+use globset::{Glob, GlobBuilder, GlobMatcher};
 use regex::Regex;
 
 #[derive(Debug, thiserror::Error)]
@@ -81,6 +81,36 @@ impl PatternMatcher {
         match self {
             PatternMatcher::Regex(regex) => regex.is_match(input),
             PatternMatcher::Glob(glob) => glob.is_match(input),
+        }
+    }
+
+    #[must_use]
+    pub fn case_sensitive(&self, value: bool) -> Self {
+        match self {
+            PatternMatcher::Regex(regex) => {
+                let new_re = if value {
+                    Regex::new(&format!("(?i){}", regex.as_str())).unwrap()
+                } else {
+                    Regex::new(regex.as_str().trim_start_matches("(?i)")).unwrap()
+                };
+                PatternMatcher::Regex(new_re)
+            }
+            PatternMatcher::Glob(glob_matcher) => {
+                let new_glob = GlobBuilder::new(glob_matcher.glob().glob())
+                    .case_insensitive(!value)
+                    .build()
+                    .unwrap();
+                PatternMatcher::Glob(new_glob.compile_matcher())
+            }
+        }
+    }
+}
+
+impl Display for PatternMatcher {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PatternMatcher::Regex(regex) => std::fmt::Display::fmt(regex, f),
+            PatternMatcher::Glob(glob) => std::fmt::Display::fmt(glob.glob(), f),
         }
     }
 }
