@@ -28,5 +28,8 @@ usage = '''
 flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 '''
 
+[tasks.generate-dumps]
+run = "cargo r -p dumps"
+
 [tasks.ci]
 depends = ["check", "build:all", "release:all"]
