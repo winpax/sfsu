@@ -1,15 +1,11 @@
-use std::{
-    fs::File,
-    io::{BufRead, Read},
-    sync::atomic::Ordering,
-};
+use std::{fs::File, io::Read, sync::atomic::Ordering};
 
 use crate::{contexts::ScoopContext, packages::reference::package};
 use clap::Parser;
 use syntect::{
-    easy::HighlightFile,
+    easy::HighlightLines,
     highlighting::{Style, ThemeSet},
-    util::as_24_bit_terminal_escaped,
+    util::{LinesWithEndings, as_24_bit_terminal_escaped},
 };
 
 use crate::{COLOR_ENABLED, abandon};
@@ -32,10 +28,10 @@ impl super::Command for Args {
         let manifest = &manifests[0];
 
         let manifest_content = {
-            let mut buf = vec![];
+            let mut buf = String::new();
 
             let mut file = File::open(manifest)?;
-            file.read_to_end(&mut buf)?;
+            file.read_to_string(&mut buf)?;
 
             buf
         };
@@ -43,29 +39,21 @@ impl super::Command for Args {
         if COLOR_ENABLED.load(Ordering::Relaxed) {
             let ts = ThemeSet::load_defaults();
             let theme = ts.themes.get("InspiredGitHub").unwrap();
-            let ss = syntect::parsing::SyntaxSet::load_defaults_newlines();
-            let mut highlighter = HighlightFile::new(manifest, &ss, theme)?;
 
-            // We use read_line instead of `for line in highlighter.reader.lines()` because that
-            // doesn't return strings with a `\n`, and including the `\n` gets us more robust highlighting.
-            // See the documentation for `SyntaxSetBuilder::add_from_folder`.
-            // It also allows re-using the line buffer, which should be a tiny bit faster.
-            let mut line = String::new();
-            while highlighter.reader.read_line(&mut line).unwrap() > 0 {
-                {
-                    let regions: Vec<(Style, &str)> = highlighter
-                        .highlight_lines
-                        .highlight_line(&line, &ss)
-                        .unwrap();
-                    print!("{}", as_24_bit_terminal_escaped(&regions[..], true));
-                }
-                line.clear();
+            let ps = syntect::parsing::SyntaxSet::load_defaults_newlines();
+            let syntax = ps.find_syntax_by_extension("json").unwrap();
+
+            let mut highlighter = HighlightLines::new(syntax, theme);
+
+            for line in LinesWithEndings::from(&manifest_content) {
+                let ranges: Vec<(Style, &str)> = highlighter.highlight_line(line, &ps).unwrap();
+                print!("{}", as_24_bit_terminal_escaped(&ranges[..], true));
             }
 
             // Clear the formatting
             println!("\x1b[0m");
         } else {
-            print!("{}", String::from_utf8_lossy(&manifest_content));
+            print!("{manifest_content}");
         }
 
         Ok(())
