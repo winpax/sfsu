@@ -32,7 +32,7 @@ pub fn parse_xml(input: impl AsRef<[u8]>, file_name: impl AsRef<str>) -> Result<
 
             Ok(Event::Start(e)) => {
                 if about_tag.is_some() {
-                    if e.name() == QName(b"digest:sha256") {
+                    if e.name() == QName("digest:sha256") {
                         assert!(
                             hash_tag.is_none(),
                             "woops something wasnt cleaned up properly"
@@ -44,9 +44,7 @@ pub fn parse_xml(input: impl AsRef<[u8]>, file_name: impl AsRef<str>) -> Result<
                     for attribute in e.attributes().flatten() {
                         let file_name = file_name.as_ref().to_string();
 
-                        if attribute.key == QName(b"rdf:about")
-                            && attribute.value.as_ref() == file_name.as_bytes()
-                        {
+                        if attribute.key == QName("rdf:about") && attribute.value == file_name {
                             about_tag = Some(file_name);
                         }
                     }
@@ -55,7 +53,7 @@ pub fn parse_xml(input: impl AsRef<[u8]>, file_name: impl AsRef<str>) -> Result<
 
             Ok(Event::Text(e)) => {
                 if hash_tag.is_some() {
-                    hash = Some(e.decode().unwrap().to_string());
+                    hash = Some(e.to_string());
                     break;
                 }
             }
