@@ -1,10 +1,12 @@
-use proc_macro2::{Ident, TokenStream};
-use proc_macro_error2::{abort, abort_call_site};
+use manyhow::{bail, emit, Emitter, Result};
+use proc_macro2::{Ident, Span, TokenStream};
 use quote::{quote, ToTokens};
 use syn::{spanned::Spanned, DeriveInput, Meta, MetaList, MetaNameValue, Variant, Visibility};
 
-fn ignore_variant(variant: &Variant) -> bool {
-    variant.attrs.iter().any(|attr| match attr.meta {
+fn ignore_variant(variant: &Variant) -> Result<bool> {
+    let mut emitter = Emitter::new();
+
+    let ignored = variant.attrs.iter().any(|attr| match attr.meta {
         syn::Meta::List(ref list) if list.path.is_ident("stripped") => {
             let mut ignored = false;
 
@@ -18,7 +20,8 @@ fn ignore_variant(variant: &Variant) -> bool {
             });
 
             if let Err(err) = list.parse_args_with(list_parser) {
-                abort! {
+                emit! {
+                    emitter,
                     err.span(),
                     "Failed to parse attribute: {}", err;
                     help = "Only supported properties on enum variants are `ignore`"
@@ -32,13 +35,19 @@ fn ignore_variant(variant: &Variant) -> bool {
         | Meta::NameValue(MetaNameValue { ref path, .. })
             if path.is_ident("stripped") =>
         {
-            abort!(
+            emit!(
+                emitter,
                 attr.span(),
                 "Expected list-style (i.e #[stripped(...)]), found other style attribute macro"
             );
+            false
         }
         _ => false,
-    })
+    });
+
+    emitter.into_result()?;
+
+    Ok(ignored)
 }
 
 struct StrippedData {
@@ -58,20 +67,23 @@ struct StrippedData {
 //     }
 // }
 
-pub fn strip_enum(ast: &mut DeriveInput) -> TokenStream {
+pub fn strip_enum(ast: &DeriveInput) -> Result<TokenStream> {
     let data = &ast.data;
-    let attrs = &mut ast.attrs;
+    let mut attrs = ast.attrs.clone();
+
+    let mut emitter = Emitter::new();
 
     let info: StrippedData = match data {
         syn::Data::Enum(ref e) => {
             let variants = e
                 .variants
                 .iter()
-                .filter_map(|variant| {
-                    if ignore_variant(variant) {
+                .filter_map(|variant| match ignore_variant(variant) {
+                    Ok(true) => None,
+                    Ok(false) => Some(variant.ident.to_token_stream()),
+                    Err(err) => {
+                        emitter += err;
                         None
-                    } else {
-                        Some(variant.ident.to_token_stream())
                     }
                 })
                 .collect::<Vec<_>>();
@@ -100,7 +112,7 @@ pub fn strip_enum(ast: &mut DeriveInput) -> TokenStream {
                 });
 
                 if let Err(err) = info_attr.parse_args_with(ident_parser) {
-                    abort! {
+                    bail! {
                         err.span(),
                         "Failed to parse attribute: {}", err;
                         help = "Only supported properties on enum definitions are `ident`"
@@ -115,40 +127,23 @@ pub fn strip_enum(ast: &mut DeriveInput) -> TokenStream {
             let meta_list: Vec<syn::Meta> = attrs
                 .iter()
                 .filter(|attr| attr.path().is_ident("stripped_meta"))
-                .flat_map(|meta_attr| match &meta_attr.meta {
-                    Meta::List(meta_data) => match meta_data.parse_args::<syn::Meta>() {
-                        Ok(meta) => vec![meta],
-                        Err(err) => {
-                            abort! {
-                                err.span(),
-                                "Failed to parse specified metadata: {}", err;
-                                help = "Make sure the provided arguments are in the form of Rust metadata. (i.e the tokens contained within `#[...]`)"
-                            }
+                .flat_map(|meta_attr| if let Meta::List(meta_data) = &meta_attr.meta { match meta_data.parse_args::<syn::Meta>() {
+                    Ok(meta) => vec![meta],
+                    Err(err) => {
+                        emit! {
+                            emitter,
+                            err.span(),
+                            "Failed to parse specified metadata: {}", err;
+                            help = "Make sure the provided arguments are in the form of Rust metadata. (i.e the tokens contained within `#[...]`)"
                         }
-                    },
-                    // Meta::NameValue(MetaNameValue {
-                    //     value:
-                    //         syn::Expr::Lit(syn::ExprLit {
-                    //             lit: syn::Lit::Str(path),
-                    //             ..
-                    //         }),
-                    //     ..
-                    // }) => {
-                    //     if &path.value() == "inherit" {
-                    //         attrs
-                    //             .iter()
-                    //             .filter(|attr| !attr.path().is_ident("stripped_meta"))
-                    //             .map(|attr| attr.meta.clone())
-                    //             .collect()
-                    //     } else {
-                    //         abort!(path.span(), "Expected `inherit`");
-                    //     }
-                    // }
-                    _ => abort!(
+                        vec![]
+                    }
+                } } else {emit!(
+                        emitter,
                         meta_attr.span(),
                         "Expected #[stripped_meta(...)]. Found other style attribute."
-                    ),
-                })
+                    );
+                vec![]})
                 .collect();
 
             StrippedData {
@@ -158,7 +153,7 @@ pub fn strip_enum(ast: &mut DeriveInput) -> TokenStream {
                 vis: ast.vis.clone(),
             }
         }
-        _ => abort_call_site!("`Strip` can only be derived for enums"),
+        _ => bail!(Span::call_site(), "`Strip` can only be derived for enums"),
     };
 
     let StrippedData {
@@ -168,12 +163,12 @@ pub fn strip_enum(ast: &mut DeriveInput) -> TokenStream {
         vis,
     } = info;
 
-    // panic!("{:?}", meta);
+    emitter.into_result()?;
 
-    quote! {
+    Ok(quote! {
         #(#[#meta])*
         #vis enum #ident {
             #(#variants),*
         }
-    }
+    })
 }

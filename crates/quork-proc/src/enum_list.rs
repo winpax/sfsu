@@ -1,10 +1,10 @@
+use manyhow::{bail, emit, Emitter};
 use proc_macro2::{Ident, Span, TokenStream};
-use proc_macro_error2::{abort_if_dirty, emit_error};
 use syn::{spanned::Spanned, Data, DeriveInput};
 
 use proc_macro_crate::{crate_name, FoundCrate};
 
-pub fn enum_list(ast: &DeriveInput) -> TokenStream {
+pub fn enum_list(ast: &DeriveInput) -> manyhow::Result<TokenStream> {
     let found_crate = crate_name("quork").expect("quork is present in `Cargo.toml`");
 
     let trait_ident = match found_crate {
@@ -17,6 +17,8 @@ pub fn enum_list(ast: &DeriveInput) -> TokenStream {
 
     let ident = &ast.ident;
 
+    let mut emitter = Emitter::new();
+
     let variants = match &ast.data {
         Data::Enum(enum_data) => {
             let variants = enum_data.variants.iter();
@@ -25,7 +27,8 @@ pub fn enum_list(ast: &DeriveInput) -> TokenStream {
                 .map(|var| {
                     let var_ident = &var.ident;
                     if !var.fields.is_empty() {
-                        emit_error!(
+                        emit!(
+                            emitter,
                             var.span(),
                             "This variant has one or more fields. Variants cannot have any fields."
                         );
@@ -35,16 +38,16 @@ pub fn enum_list(ast: &DeriveInput) -> TokenStream {
                 })
                 .collect::<Vec<_>>()
         }
-        _ => proc_macro_error2::abort_call_site!("Can only be derived on an enum"),
+        _ => bail!(Span::call_site(), "Can only be derived on an enum"),
     };
 
-    abort_if_dirty();
+    emitter.into_result()?;
 
     let variants_size = variants.len();
 
-    quote::quote! {
+    Ok(quote::quote! {
         impl #trait_ident<#variants_size> for #ident {
             const VARIANTS: [Self;#variants_size] = [#(#variants,)*];
         }
-    }
+    })
 }

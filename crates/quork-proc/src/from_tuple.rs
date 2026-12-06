@@ -1,8 +1,8 @@
-use proc_macro2::Span;
-use proc_macro_error2::abort_call_site;
+use manyhow::{bail, Result};
+use proc_macro2::{Span, TokenStream};
 use syn::{DeriveInput, Ident, Type};
 
-pub fn derive(input: &DeriveInput) -> proc_macro2::TokenStream {
+pub fn derive(input: &DeriveInput) -> Result<TokenStream> {
     let ident = &input.ident;
     let data = &input.data;
     let generics = &input.generics;
@@ -17,7 +17,7 @@ pub fn derive(input: &DeriveInput) -> proc_macro2::TokenStream {
                 fields.push((field.ident.clone(), field.ty.clone()));
             }
         }
-        _ => abort_call_site!("Should only be derived from a struct"),
+        _ => bail!(Span::call_site(), "Should only be derived from a struct"),
     }
 
     let (mut idents, types): (Vec<Option<Ident>>, Vec<Type>) = fields.into_iter().unzip();
@@ -40,11 +40,11 @@ pub fn derive(input: &DeriveInput) -> proc_macro2::TokenStream {
         }
     };
 
-    quote! {
+    Ok(quote! {
         impl #impl_generics From<(#(#types),*)> for #ident #ty_generics #where_clause {
             fn from((#(#idents),*): (#(#types),*)) -> Self {
                 #struct_instantiation
             }
         }
-    }
+    })
 }
