@@ -205,7 +205,7 @@ struct MatchedOutput {
 #[derive(Debug, Clone, Parser)]
 /// Search for a package
 pub struct Args {
-    #[clap(help = "The regex pattern to search for, using Rust Regex syntax")]
+    #[clap(help = "The glob or regex pattern to search for, using glob or Rust Regex syntax")]
     pattern: String,
 
     #[clap(

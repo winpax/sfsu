@@ -8,12 +8,6 @@ use crate::{models::min::Info, output::structured::Structured};
 #[derive(Debug, Clone, Parser)]
 /// List all installed packages
 pub struct Args {
-    #[cfg(not(feature = "v2"))]
-    #[clap(
-        help = format!("The pattern to search for (can be a regex). {}", console::style("DEPRECATED: Use sfsu search --installed. Will be removed in v2").yellow())
-    )]
-    pattern: Option<String>,
-
     #[clap(short, long, help = "The bucket to exclusively list packages in")]
     bucket: Option<String>,
 

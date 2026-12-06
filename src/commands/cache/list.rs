@@ -1,4 +1,4 @@
-use crate::contexts::ScoopContext;
+use crate::{contexts::ScoopContext, matching::PatternMatcher};
 use clap::Parser;
 use itertools::Itertools;
 
@@ -14,10 +14,7 @@ use super::CacheEntry;
 /// List cache entries
 pub struct Args {
     #[clap(from_global)]
-    pub(super) apps: Vec<String>,
-
-    #[clap(from_global)]
-    pub(super) glob: bool,
+    pub(super) apps: Vec<PatternMatcher>,
 
     #[clap(from_global)]
     pub(super) json: bool,
@@ -25,7 +22,7 @@ pub struct Args {
 
 impl Command for Args {
     async fn runner(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
-        let cache_entries = CacheEntry::match_paths(ctx, &self.apps, self.glob).await?;
+        let cache_entries = CacheEntry::match_paths(ctx, &self.apps).await?;
 
         let total_size = cache_entries
             .iter()

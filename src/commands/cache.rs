@@ -33,21 +33,9 @@ enum CacheEntry {
 impl CacheEntry {
     pub async fn match_paths(
         ctx: &impl ScoopContext,
-        patterns: &[String],
-        glob: bool,
+        patterns: &[PatternMatcher],
     ) -> anyhow::Result<Vec<Self>> {
         let cache_path = ctx.cache_path();
-
-        let patterns = patterns
-            .iter()
-            .filter_map(|pattern| {
-                if glob {
-                    PatternMatcher::parse_glob(pattern).ok()
-                } else {
-                    PatternMatcher::parse_regex(pattern).ok()
-                }
-            })
-            .collect::<Vec<_>>();
 
         let mut set = JoinSet::new();
         let mut dir = tokio::fs::read_dir(cache_path).await?;
@@ -159,17 +147,10 @@ pub struct Args {
 
     #[clap(
         global = true,
-        help = "Regex pattern(s) for apps to show cache entries for",
+        help = "Glob or Regex pattern(s) for apps to show cache entries for",
         default_value = ".*?"
     )]
-    apps: Vec<String>,
-
-    #[clap(
-        global = true,
-        long,
-        help = "Use glob pattern matching rather than regex"
-    )]
-    glob: bool,
+    apps: Vec<PatternMatcher>,
 
     #[clap(from_global)]
     json: bool,
@@ -183,7 +164,6 @@ impl super::Command for Args {
         let command = self.command.unwrap_or(Commands::List(list::Args {
             json: self.json,
             apps: self.apps,
-            glob: self.glob,
         }));
 
         command.run(ctx).await
