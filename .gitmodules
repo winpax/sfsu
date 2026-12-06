@@ -1,0 +1,3 @@
+[submodule "assets/themes/catppuccin"]
+	path = assets/themes/catppuccin
+	url = https://github.com/SchweGELBin/catppuccin-bat-sub.git
