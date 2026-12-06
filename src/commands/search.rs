@@ -103,7 +103,6 @@ impl MatchedManifest {
         mode: SearchMode,
         arch: Architecture,
     ) -> MatchedManifest {
-        // TODO: Better display of output
         let bucket = unsafe { manifest.bucket() };
 
         let match_output = MatchCriteria::matches(
