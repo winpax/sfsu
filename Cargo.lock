@@ -5110,6 +5110,7 @@ dependencies = [
  "gix",
  "gix-object",
  "glob",
+ "globset",
  "hashbrown 0.17.2",
  "heck",
  "human-panic",

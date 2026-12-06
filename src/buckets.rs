@@ -8,7 +8,6 @@ use std::{
 };
 
 use rayon::prelude::*;
-use regex::Regex;
 
 pub(crate) mod known {
     #![allow(clippy::unreadable_literal)]
@@ -18,6 +17,7 @@ pub(crate) mod known {
 use crate::{
     contexts::ScoopContext,
     git::{self, Repo},
+    matching::PatternMatcher,
     packages::{self, CreateManifest, InstallManifest, Manifest, SearchMode},
 };
 
@@ -257,7 +257,7 @@ impl Bucket {
         &self,
         ctx: &'a C,
         installed_only: bool,
-        search_regex: &Regex,
+        search_regex: &PatternMatcher,
         search_mode: SearchMode,
     ) -> packages::Result<Vec<Manifest>>
     where

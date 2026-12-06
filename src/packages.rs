@@ -9,7 +9,6 @@ use gix::{
     object::tree::diff::Action, revision::walk::Sorting, traverse::commit::simple::CommitTimeOrder,
 };
 use rayon::prelude::*;
-use regex::Regex;
 use serde::Deserialize;
 use strum::Display;
 
@@ -18,6 +17,7 @@ use crate::{
     buckets::{self, Bucket},
     contexts::ScoopContext,
     git::{self, Repo, parity::Signature},
+    matching::PatternMatcher,
 };
 
 #[cfg(feature = "manifest-hashes")]
@@ -262,7 +262,7 @@ impl SearchMode {
     /// Check if the search mode matches both names and binaries
     ///
     /// Checks name first to avoid unnecessary binary checks
-    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &Regex) -> bool {
+    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &PatternMatcher) -> bool {
         if self.only_match_names() && search_regex.is_match(manifest_name) {
             return true;
         }
@@ -446,7 +446,11 @@ impl Manifest {
 
     #[must_use]
     /// Check if the manifest binaries matche the given regex
-    pub fn binary_matches(&self, regex: &Regex, arch: Architecture) -> Option<Vec<String>> {
+    pub fn binary_matches(
+        &self,
+        regex: &PatternMatcher,
+        arch: Architecture,
+    ) -> Option<Vec<String>> {
         match self
             .architecture
             .as_ref()

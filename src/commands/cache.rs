@@ -56,7 +56,7 @@ impl CacheEntry {
             let file_name = entry.file_name();
             let file_name = file_name.to_string_lossy();
 
-            if !patterns.iter().any(|pattern| pattern.test(&file_name)) {
+            if !patterns.iter().any(|pattern| pattern.is_match(&file_name)) {
                 continue;
             }
 
