@@ -1,9 +1,6 @@
 [settings]
 idiomatic_version_file_enable_tools = ["rust"]
 
-[vars]
-target = "x86_64-pc-windows-msvc"
-
 [tools]
 python = "3.14"
 
@@ -19,20 +16,6 @@ run = [
 ]
 usage = '''
 flag "--beta" help="Build with the beta feature enabled" env="BETA_BUILD"
-'''
-
-[tasks.release]
-depends = ["build --target {{ usage.arch }}{{ vars.target }} --profile release"]
-run = '''
-mkdir -p release
-TARGET="${usage_arch?}{{vars.target}}"
-TARGET_FILE="./release/sfsu-$TARGET.exe"
-cp ./target/$TARGET/release/sfsu.exe "$TARGET_FILE"
-mise run hash "$TARGET_FILE"
-'''
-usage = '''
-flag "--arch <arch>" help="Release for the given architecture" default="x86_64"
-flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 '''
 
 [tasks."release:all"]
