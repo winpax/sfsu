@@ -66,7 +66,10 @@ pub trait Runnable
 where
     Self: Sized,
 {
-    async fn run(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>;
+    fn run(
+        self,
+        ctx: &impl ScoopContext<Config = config::Scoop>,
+    ) -> impl std::future::Future<Output = anyhow::Result<()>>;
 }
 
 pub trait Command {
@@ -96,25 +99,30 @@ pub trait Command {
 }
 
 pub trait CommandRunner: Command {
-    async fn run(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>
+    fn run(
+        self,
+        ctx: &impl ScoopContext<Config = config::Scoop>,
+    ) -> impl std::future::Future<Output = anyhow::Result<()>>
     where
         Self: Sized,
     {
-        if let Some(deprecation_warning) = Self::DEPRECATED {
-            eprintln_yellow!("{deprecation_warning}\n");
-        }
+        async {
+            if let Some(deprecation_warning) = Self::DEPRECATED {
+                eprintln_yellow!("{deprecation_warning}\n");
+            }
 
-        if Self::NEEDS_ELEVATION && !quork::root::is_root()? {
-            abandon!("This command requires elevation. Please run as an administrator.");
-        }
+            if Self::NEEDS_ELEVATION && !quork::root::is_root()? {
+                abandon!("This command requires elevation. Please run as an administrator.");
+            }
 
-        if Self::BETA {
-            eprintln_yellow!(
-                "This command is in beta and may not work as expected. Please report any and all bugs you find!\n",
-            );
-        }
+            if Self::BETA {
+                eprintln_yellow!(
+                    "This command is in beta and may not work as expected. Please report any and all bugs you find!\n",
+                );
+            }
 
-        self.runner(ctx).await
+            self.runner(ctx).await
+        }
     }
 }
 
