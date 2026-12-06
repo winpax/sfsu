@@ -4,7 +4,8 @@ use crate::{contexts::ScoopContext, packages::reference::package};
 use clap::Parser;
 use syntect::{
     easy::HighlightLines,
-    highlighting::{Style, ThemeSet},
+    highlighting::{Style, Theme, ThemeSet},
+    parsing::{SyntaxDefinition, SyntaxReference, SyntaxSet, SyntaxSetBuilder},
     util::{LinesWithEndings, as_24_bit_terminal_escaped},
 };
 
@@ -37,10 +38,13 @@ impl super::Command for Args {
         };
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
-            let ts = ThemeSet::load_defaults();
-            let theme = ts.themes.get("InspiredGitHub").unwrap();
+            const TS_DATA: &[u8] = include_bytes!("../../../assets/themes.themedump");
+            const SS_DATA: &[u8] = include_bytes!("../../../assets/syntax.packdump");
 
-            let ps = syntect::parsing::SyntaxSet::load_defaults_newlines();
+            let ts: ThemeSet = syntect::dumps::from_binary(TS_DATA);
+            let theme = ts.themes.get("Catppuccin Mocha").unwrap();
+
+            let ps: SyntaxSet = syntect::dumps::from_uncompressed_data(SS_DATA)?;
             let syntax = ps.find_syntax_by_extension("json").unwrap();
 
             let mut highlighter = HighlightLines::new(syntax, theme);
