@@ -32,7 +32,6 @@ pub struct Manifest {
     #[serde(rename = "$schema")]
     /// The schema of the manifest
     pub schema: Option<String>,
-    #[deprecated(note = "Use ## instead")]
     #[serde(rename = "_comment")]
     /// A comment.
     pub comment: Option<StringArray>,
@@ -167,7 +166,6 @@ pub struct InstallConfig {
     pub hash: Option<SingleOrArray<crate::hash::Hash>>,
     /// The installer configuration
     pub installer: Option<Installer>,
-    #[deprecated]
     pub msi: Option<StringArray>,
     pub post_install: Option<PowershellScript>,
     pub post_uninstall: Option<PowershellScript>,
@@ -320,7 +318,6 @@ pub struct HashExtraction {
     pub jsonpath: Option<String>,
     pub mode: Option<HashMode>,
     pub regex: Option<String>,
-    #[deprecated(note = "hash type is determined automatically")]
     #[serde(rename = "type")]
     pub extraction_type: Option<Type>,
     pub url: Option<String>,

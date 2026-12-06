@@ -91,11 +91,7 @@ impl Diagnostics {
         let windows_developer = Self::get_windows_developer_status()?;
         debug!("Checked developer mode");
 
-        let windows_defender = if quork::root::is_root()? {
-            Self::check_windows_defender(ctx)?
-        } else {
-            false
-        };
+        let windows_defender = quork::root::is_root()? && Self::check_windows_defender(ctx)?;
         debug!("Checked windows defender");
 
         let missing_helpers = EXPECTED_HELPERS
