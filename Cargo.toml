@@ -136,7 +136,13 @@ shadow-rs = "2.0"
 strum = { version = "0.28", features = ["derive"] }
 sxd-document = { version = "0.3", optional = true }
 sxd-xpath = { version = "0.4", optional = true }
-syntect = "5.3.0"
+syntect = { version = "5.3", default-features = false, features = [
+	"parsing",
+	"regex-onig",
+	"dump-load",
+	"default-themes",
+	"default-syntaxes",
+] }
 thiserror = "2.0"
 tokio = { version = "1.53", features = ["full", "process", "parking_lot"] }
 tokio-util = { version = "0.7", features = ["codec"], optional = true }
