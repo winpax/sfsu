@@ -102,10 +102,12 @@ impl CollectionNames {
         provided: "provided apps",
     };
 
+    #[must_use]
     pub const fn all() -> &'static str {
         Self::DEFAULT.all
     }
 
+    #[must_use]
     pub const fn provided() -> &'static str {
         Self::DEFAULT.provided
     }
@@ -117,6 +119,7 @@ impl Default for CollectionNames {
     }
 }
 
+#[must_use]
 pub fn upper_first_char(s: &str) -> Cow<'_, str> {
     let mut chars = s.chars();
     let Some(first) = chars.next() else {
