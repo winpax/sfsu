@@ -33,6 +33,7 @@ inherits = "release"
 strip = "none"
 
 [features]
+# TODO: remove feature flags as they are unused
 beta = []
 contexts = []
 default = ["download", "contexts", "manifest-hashes"]
