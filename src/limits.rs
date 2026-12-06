@@ -18,6 +18,7 @@ pub struct RateLimiter {
 }
 
 impl RateLimiter {
+    #[must_use]
     pub fn new(rate: u64, reset: Duration) -> Self {
         Self {
             rate,
@@ -42,15 +43,12 @@ impl RateLimiter {
 
         let mut remaining = self.remaining.lock();
 
-        match remaining.checked_sub(delta) {
-            Some(new_remaining) => {
-                *remaining = new_remaining;
-                Err(new_remaining)
-            }
-            _ => {
-                *remaining = self.reset;
-                Ok(())
-            }
+        if let Some(new_remaining) = remaining.checked_sub(delta) {
+            *remaining = new_remaining;
+            Err(new_remaining)
+        } else {
+            *remaining = self.reset;
+            Ok(())
         }
     }
 

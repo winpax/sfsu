@@ -60,8 +60,6 @@ pub fn parse_text(
     substitutions: &SubstitutionMap,
     regex: impl AsRef<str>,
 ) -> Result<Option<String>, Error> {
-    // TODO: Incorporate file_names
-
     debug!("Parsing from regex: {}", regex.as_ref());
 
     let regex = if regex.as_ref().is_empty() {

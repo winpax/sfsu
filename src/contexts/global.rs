@@ -37,7 +37,7 @@ impl Global {
 
         let path = {
             if let Some(path) = var_os("SCOOP_GLOBAL") {
-                path.into()
+                PathBuf::from(path).into()
             } else {
                 user_context.config().global_path.clone()
             }
@@ -46,7 +46,7 @@ impl Global {
         let path = if path.exists() {
             dunce::canonicalize(path).map_err(Error::CanonPath)?
         } else {
-            return Err(Error::MissingScoopPath(path));
+            return Err(Error::MissingScoopPath(path.into()));
         };
 
         Ok(Self { path, user_context })

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Weird code borrowed from other display implementations used for VTable header lengths.
+
+### Changed
+
+- Skip serialising `use_isolated_path`, `root_path` and `global_path` in Scoop if it is set to the default option.
+- Full support for using globs in user facing commands.
+  - Regex will still take precedent until v2
+
 ## [1.18.2]
 
 ### Fixed

@@ -1,0 +1,35 @@
+[package]
+authors = ["Juliette Cordor"]
+categories = ["development-tools", "os", "os::unix-apis", "os::windows-apis"]
+description = "A collection of small things that don't deserve their own crate"
+documentation = "https://docs.rs/quork"
+edition = "2021"
+keywords = ["admin", "linux", "network", "sys", "windows"]
+license = "MIT OR Apache-2.0"
+name = "quork"
+repository = "https://github.com/jewlexx/quork.git"
+rust-version = "1.81.0"
+version = "0.9.1"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+parking_lot = { version = "0.13", optional = true }
+quork-proc = { version = "0.5", path = "../quork-proc", optional = true }
+thiserror = "2.0"
+windows-sys = { version = "0.101", optional = true }
+
+[features]
+all = ["macros", "root", "std", "alloc", "traits", "sized_string"]
+alloc = []
+default = ["all"]
+macros = ["quork-proc"]
+root = [
+    "windows-sys",
+    "windows-sys/Win32_Foundation",
+    "windows-sys/Win32_Security",
+    "windows-sys/Win32_System_Threading",
+]
+sized_string = []
+std = []
+traits = []

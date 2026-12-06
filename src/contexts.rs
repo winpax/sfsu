@@ -257,7 +257,6 @@ impl ScoopContext for AnyContext {
 
     const APP_NAME: &'static str = User::APP_NAME;
     const CONTEXT_NAME: &'static str = "Unknown context";
-    // TODO: Work out if there is a way to get this from the context
     const ELEVATED: bool = false;
 
     fn config(&self) -> &config::Scoop {

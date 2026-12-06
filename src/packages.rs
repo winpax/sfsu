@@ -9,7 +9,6 @@ use gix::{
     object::tree::diff::Action, revision::walk::Sorting, traverse::commit::simple::CommitTimeOrder,
 };
 use rayon::prelude::*;
-use regex::Regex;
 use serde::Deserialize;
 use strum::Display;
 
@@ -18,6 +17,7 @@ use crate::{
     buckets::{self, Bucket},
     contexts::ScoopContext,
     git::{self, Repo, parity::Signature},
+    matching::PatternMatcher,
 };
 
 #[cfg(feature = "manifest-hashes")]
@@ -262,7 +262,7 @@ impl SearchMode {
     /// Check if the search mode matches both names and binaries
     ///
     /// Checks name first to avoid unnecessary binary checks
-    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &Regex) -> bool {
+    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &PatternMatcher) -> bool {
         if self.only_match_names() && search_regex.is_match(manifest_name) {
             return true;
         }
@@ -289,7 +289,6 @@ where
         let contents = std::fs::read_to_string(path)?;
 
         Self::from_str(contents)
-            // TODO: Maybe figure out a better approach to this, but it works for now
             .map(|s| s.with_name(path).with_bucket(path))
             .map_err(|e| Error::ParsingManifest(path.display().to_string(), e))
     }
@@ -447,7 +446,11 @@ impl Manifest {
 
     #[must_use]
     /// Check if the manifest binaries matche the given regex
-    pub fn binary_matches(&self, regex: &Regex, arch: Architecture) -> Option<Vec<String>> {
+    pub fn binary_matches(
+        &self,
+        regex: &PatternMatcher,
+        arch: Architecture,
+    ) -> Option<Vec<String>> {
         match self
             .architecture
             .as_ref()
@@ -582,7 +585,7 @@ impl Manifest {
 
         let autoupdate = self.autoupdate.as_ref().ok_or(Error::MissingAutoUpdate)?;
 
-        // TODO: This sets the same hash and url for all architectures
+        // NOTE: This sets the same hash and url for all architectures
         for arch in crate::Architecture::VARIANTS {
             let arch_autoupdate = autoupdate
                 .architecture
@@ -633,7 +636,7 @@ impl Manifest {
             };
 
             if let Some(arch_config) = &mut self.architecture {
-                // TODO: This sets the same hash and url for all architectures
+                // NOTE: This sets the same hash and url for all architectures
                 Self::update_field(
                     arch_field!(arch => arch_config.hash as mut),
                     &mut self.install_config.hash,
@@ -743,7 +746,6 @@ impl Manifest {
             // .skip(1)
             .find_map(|info| {
                 let find_commit = || {
-                    // TODO: Add tests using personal bucket to ensure that different methods return the same info
                     let info = info.map_err(git::Error::from)?;
                     let commit = info.object().map_err(git::Error::from)?;
 

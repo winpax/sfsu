@@ -64,6 +64,7 @@ impl Logger {
         Self::from_file(get_file(ctx).await.ok(), verbose)
     }
 
+    #[must_use]
     pub fn from_file(file: Option<File>, verbose: bool) -> Self {
         Self { file, verbose }
     }

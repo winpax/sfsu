@@ -278,9 +278,10 @@ impl HashMode {
     }
 
     #[must_use]
-    #[deprecated(note = "Does not handle Sourceforge or Fosshub. Use `from_manifest` instead.")]
     /// Get a [`HashMode`] from an [`AutoupdateConfig`]
-    pub fn from_autoupdate_config(config: &AutoupdateConfig) -> Option<Self> {
+    ///
+    /// NOTE: This does not handle Sourceforge or Fosshub, as those are handled by the install config.
+    fn from_autoupdate_config(config: &AutoupdateConfig) -> Option<Self> {
         let hash = config.hash.as_ref()?;
 
         match hash {
@@ -767,15 +768,14 @@ mod tests {
         #[values(
             "extras/googlechrome",
             "extras/springboot",
-            // TODO: Re-enable test when the manifest is fixed
-            // "extras/keepass",
+            "extras/keepass",
             "extras/winscp",
             "extras/hwinfo",
             "extras/firefox",
             "extras/sfsu",
             "extras/vcredist-aio",
-            // "extras/ungoogled-chromium",
-            // "main/imagemagick"
+            "extras/ungoogled-chromium",
+            "main/imagemagick"
         )]
         package: &str,
     ) -> anyhow::Result<()> {

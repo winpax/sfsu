@@ -228,7 +228,6 @@ impl Args {
     }
 }
 
-// TODO: Move this into the sprinkles crate
 #[derive(Debug)]
 pub struct CacheEntry {
     name: String,

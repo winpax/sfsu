@@ -1,6 +1,6 @@
-use std::str::FromStr;
+use std::{fmt::Display, str::FromStr};
 
-use glob::Pattern as GlobPattern;
+use globset::{Glob, GlobBuilder, GlobMatcher};
 use regex::Regex;
 
 #[derive(Debug, thiserror::Error)]
@@ -8,7 +8,7 @@ pub enum Error {
     #[error("Failed to parse regex pattern: {0}")]
     RegexParse(#[from] regex::Error),
     #[error("Failed to parse glob pattern: {0}")]
-    GlobParse(#[from] glob::PatternError),
+    GlobParse(#[from] globset::Error),
 }
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
@@ -16,7 +16,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 #[derive(Debug, Clone)]
 pub enum PatternMatcher {
     Regex(Regex),
-    Glob(GlobPattern),
+    Glob(GlobMatcher),
 }
 
 #[allow(dead_code)]
@@ -50,8 +50,8 @@ impl PatternMatcher {
     }
 
     pub fn parse_glob(pattern: impl AsRef<str>) -> Result<Self> {
-        let glob = GlobPattern::new(pattern.as_ref())?;
-        Ok(PatternMatcher::Glob(glob))
+        let glob = Glob::new(pattern.as_ref())?;
+        Ok(PatternMatcher::Glob(glob.compile_matcher()))
     }
 
     pub fn parse_glob_with(
@@ -73,14 +73,45 @@ impl PatternMatcher {
             full_pattern.push_str(s);
         }
 
-        let glob = GlobPattern::new(&full_pattern)?;
-        Ok(PatternMatcher::Glob(glob))
+        let glob = Glob::new(&full_pattern)?;
+        Ok(PatternMatcher::Glob(glob.compile_matcher()))
     }
 
-    pub fn test(&self, input: &str) -> bool {
+    #[must_use]
+    pub fn is_match(&self, input: &str) -> bool {
         match self {
             PatternMatcher::Regex(regex) => regex.is_match(input),
-            PatternMatcher::Glob(glob) => glob.matches(input),
+            PatternMatcher::Glob(glob) => glob.is_match(input),
+        }
+    }
+
+    #[must_use]
+    pub fn case_sensitive(&self, value: bool) -> Self {
+        match self {
+            PatternMatcher::Regex(regex) => {
+                let new_re = if value {
+                    Regex::new(&format!("(?i){}", regex.as_str())).unwrap()
+                } else {
+                    Regex::new(regex.as_str().trim_start_matches("(?i)")).unwrap()
+                };
+                PatternMatcher::Regex(new_re)
+            }
+            PatternMatcher::Glob(glob_matcher) => {
+                let new_glob = GlobBuilder::new(glob_matcher.glob().glob())
+                    .case_insensitive(!value)
+                    .build()
+                    .unwrap();
+                PatternMatcher::Glob(new_glob.compile_matcher())
+            }
+        }
+    }
+}
+
+impl Display for PatternMatcher {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PatternMatcher::Regex(regex) => std::fmt::Display::fmt(regex, f),
+            PatternMatcher::Glob(glob) => std::fmt::Display::fmt(glob.glob(), f),
         }
     }
 }

@@ -10,7 +10,6 @@ use crate::{
 };
 use clap::Parser;
 use dialoguer::Confirm;
-use rayon::prelude::*;
 
 use crate::output::colours::{eprintln_yellow, yellow};
 
@@ -216,48 +215,15 @@ fn collect_references(
     ctx: &impl ScoopContext,
     apps: Vec<package::Reference>,
 ) -> (Vec<Manifest>, Vec<package::Reference>) {
-    // TODO: Find a more memory efficient way of handling this
-    #[allow(clippy::large_enum_variant)]
-    enum FindResult {
-        Ok(Manifest),
-        Err(package::Reference),
-    }
-
-    trait Split {
-        type A;
-        type B;
-
-        fn split(self) -> (Self::A, Self::B);
-    }
-
-    impl Split for Vec<FindResult> {
-        type A = Vec<Manifest>;
-        type B = Vec<package::Reference>;
-
-        fn split(self) -> (Self::A, Self::B) {
-            let mut found_apps = Vec::with_capacity(self.len());
-            let mut missing_apps =
-                Vec::with_capacity(self.len().checked_div(10).unwrap_or_default());
-
-            for result in self {
-                match result {
-                    FindResult::Ok(manifest) => found_apps.push(manifest),
-                    FindResult::Err(reference) => missing_apps.push(reference),
-                }
+    apps.into_iter().fold(
+        (Vec::new(), Vec::new()),
+        |(mut found_apps, mut missing_apps), reference| {
+            match reference.first(ctx) {
+                Some(x) => found_apps.push(x),
+                None => missing_apps.push(reference),
             }
 
             (found_apps, missing_apps)
-        }
-    }
-
-    let mut found_apps = vec![];
-
-    apps.into_par_iter()
-        .map(|reference| match reference.first(ctx) {
-            Some(x) => FindResult::Ok(x),
-            None => FindResult::Err(reference),
-        })
-        .collect_into_vec(&mut found_apps);
-
-    found_apps.split()
+        },
+    )
 }

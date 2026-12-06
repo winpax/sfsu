@@ -16,6 +16,7 @@ pub enum Paths {
 }
 
 impl Paths {
+    #[must_use]
     pub fn into_path(self) -> Option<PathBuf> {
         match self {
             Self::AppData => dirs::data_dir(),

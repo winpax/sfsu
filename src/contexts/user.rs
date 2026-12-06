@@ -30,7 +30,7 @@ impl User {
 
         let path = {
             if let Some(path) = crate::env::paths::scoop_path() {
-                path
+                path.into()
             } else {
                 // If not provided in the config, this will default to the <user's home directory>/scoop
                 config.root_path
@@ -40,7 +40,7 @@ impl User {
         let path = if path.exists() {
             dunce::canonicalize(path).map_err(Error::CanonPath)?
         } else {
-            return Err(Error::MissingScoopPath(path));
+            return Err(Error::MissingScoopPath(path.into()));
         };
 
         let config = config::Scoop::load().map_err(Error::LoadingConfig)?;

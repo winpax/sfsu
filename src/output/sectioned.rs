@@ -2,9 +2,6 @@
 //!
 //! Creates output with sections and children
 
-// TODO: Implement centralized output wrappers
-// TODO: Derive common traits
-
 use std::fmt::Display;
 
 use rayon::prelude::*;
@@ -191,7 +188,6 @@ impl<T: Display> Display for Children<T> {
         use super::WHITESPACE;
 
         match self {
-            // TODO: Indent children based on how nested they are
             Children::Single(child) => writeln!(f, "{WHITESPACE}{child}"),
             Children::Multiple(children) => {
                 for child in children {

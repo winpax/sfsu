@@ -13,8 +13,5 @@ cfg_if! {
     if #[cfg(windows)] {
         pub mod win;
         pub use win::Windows as System;
-    } else if #[cfg(unix)] {
-        pub mod unix;
-        pub use unix::Unix as System;
     }
 }

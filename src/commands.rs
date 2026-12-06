@@ -66,10 +66,12 @@ pub trait Runnable
 where
     Self: Sized,
 {
-    async fn run(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>;
+    fn run(
+        self,
+        ctx: &impl ScoopContext<Config = config::Scoop>,
+    ) -> impl std::future::Future<Output = anyhow::Result<()>>;
 }
 
-// TODO: Run command could return `impl Display` and print that itself
 pub trait Command {
     const BETA: bool = false;
     const NEEDS_ELEVATION: bool = false;
@@ -97,31 +99,35 @@ pub trait Command {
 }
 
 pub trait CommandRunner: Command {
-    async fn run(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()>
+    fn run(
+        self,
+        ctx: &impl ScoopContext<Config = config::Scoop>,
+    ) -> impl std::future::Future<Output = anyhow::Result<()>>
     where
         Self: Sized,
     {
-        if let Some(deprecation_warning) = Self::DEPRECATED {
-            eprintln_yellow!("{deprecation_warning}\n");
-        }
+        async {
+            if let Some(deprecation_warning) = Self::DEPRECATED {
+                eprintln_yellow!("{deprecation_warning}\n");
+            }
 
-        if Self::NEEDS_ELEVATION && !quork::root::is_root()? {
-            abandon!("This command requires elevation. Please run as an administrator.");
-        }
+            if Self::NEEDS_ELEVATION && !quork::root::is_root()? {
+                abandon!("This command requires elevation. Please run as an administrator.");
+            }
 
-        if Self::BETA {
-            eprintln_yellow!(
-                "This command is in beta and may not work as expected. Please report any and all bugs you find!\n",
-            );
-        }
+            if Self::BETA {
+                eprintln_yellow!(
+                    "This command is in beta and may not work as expected. Please report any and all bugs you find!\n",
+                );
+            }
 
-        self.runner(ctx).await
+            self.runner(ctx).await
+        }
     }
 }
 
 impl<T: Command> CommandRunner for T {}
 
-// TODO: Replace strip macro with a custom enum
 // Use match to ensure all variants are covered
 // This will allow more flexibility with hooks in future
 // as sfsu invocation deviates from scoop's
@@ -209,6 +215,7 @@ impl Runnable for Commands {
 }
 
 impl CommandHooks {
+    #[must_use]
     pub const fn command<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",
@@ -242,6 +249,7 @@ impl CommandHooks {
         }
     }
 
+    #[must_use]
     pub const fn hook<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",

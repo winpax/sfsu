@@ -1,0 +1,26 @@
+[package]
+authors = ["Juliette Cordor"]
+description = "The proc macros for quork (not intended for independant use)"
+documentation = "https://docs.rs/quork"
+edition = "2018"
+homepage = "https://github.com/jewlexx/quork.git"
+license = "MIT"
+name = "quork-proc"
+repository = "https://github.com/jewlexx/quork.git"
+rust-version = "1.70.0"
+version = "0.5.0"
+
+[lib]
+proc-macro = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+manyhow = "0.14"
+proc-macro-crate = "3.1"
+proc-macro2 = "1.0"
+quote = "1.0"
+syn = { version = "3.0", features = ["full"] }
+
+[dev-dependencies]
+strum = { version = "0.28", features = ["derive"] }

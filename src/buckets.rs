@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use regex::Regex;
+use rayon::prelude::*;
 
 pub(crate) mod known {
     #![allow(clippy::unreadable_literal)]
@@ -17,6 +17,7 @@ pub(crate) mod known {
 use crate::{
     contexts::ScoopContext,
     git::{self, Repo},
+    matching::PatternMatcher,
     packages::{self, CreateManifest, InstallManifest, Manifest, SearchMode},
 };
 
@@ -141,8 +142,7 @@ impl Bucket {
     pub fn list_packages(&self) -> packages::Result<Vec<Manifest>> {
         let packages = self.list_package_paths()?;
 
-        // TODO: Use rayon here
-        packages.into_iter().map(Manifest::from_path).collect()
+        packages.par_iter().map(Manifest::from_path).collect()
     }
 
     /// List all packages contained within this bucket, ignoring invalid buckets
@@ -153,9 +153,8 @@ impl Bucket {
     pub fn list_packages_unchecked(&self) -> packages::Result<Vec<Manifest>> {
         let packages = self.list_package_paths()?;
 
-        // TODO: Use rayon here
         Ok(packages
-            .into_iter()
+            .par_iter()
             .filter_map(|path| Manifest::from_path(path).ok())
             .collect())
     }
@@ -258,7 +257,7 @@ impl Bucket {
         &self,
         ctx: &'a C,
         installed_only: bool,
-        search_regex: &Regex,
+        search_regex: &PatternMatcher,
         search_mode: SearchMode,
     ) -> packages::Result<Vec<Manifest>>
     where
@@ -310,7 +309,6 @@ impl Bucket {
             .collect())
     }
 
-    // TODO: Check if calling this for every single bucket is slow
     /// Check if the current bucket is used
     ///
     /// # Errors

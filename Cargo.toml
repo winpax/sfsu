@@ -1,3 +1,6 @@
+[workspace]
+members = ["crates/*"]
+
 [package]
 authors = ["Juliette Cordor <me@cordor.dev>"]
 description = "Stupid Fast Scoop Utils"
@@ -15,6 +18,10 @@ name = "url_parsing"
 [[bench]]
 harness = false
 name = "hashing"
+
+[[bench]]
+harness = false
+name = "bucket"
 
 [profile.release]
 codegen-units = 1
@@ -82,7 +89,7 @@ gix = { version = "0.91", features = [
 	"worktree-mutation",
 ] }
 gix-object = "0.67"
-glob = "0.3"
+globset = { version = "0.4.22", features = ["simd-accel"] }
 hashbrown = "0.17"
 human-panic = "2.0"
 indexmap = { version = "2.14", features = ["rayon"] }
@@ -94,8 +101,8 @@ indicatif = { version = "0.18", features = [
 itertools = "0.15"
 log = { version = "0.4", features = ["std"] }
 md-5 = "0.11"
-mockall = "0.15"
-mockall_double = "0.3.1"
+mockall = { version = "0.15", features = ["nightly"] }
+mockall_double = { version = "0.3", features = ["nightly"] }
 open = "5.1"
 parking_lot = "0.13"
 phf = { version = "0.14", default-features = false }
@@ -104,7 +111,7 @@ prodash = { version = "31", features = [
 	"render-line-crossterm",
 ] }
 quick-xml = { version = "0.42", optional = true, features = ["serialize"] }
-quork = { version = "0.9", default-features = false, features = [
+quork = { version = "0.9", path = "./crates/quork", default-features = false, features = [
 	"traits",
 	"macros",
 	"root",

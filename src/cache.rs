@@ -56,7 +56,6 @@ impl<'a> CacheFile<'a> {
 
     #[allow(unused)]
     #[must_use]
-    #[deprecated]
     /// Get the cache file name using the legacy format
     pub fn filename_legacy(&self) -> String {
         let mut file_name = self.name.to_string();

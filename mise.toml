@@ -2,7 +2,7 @@
 idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]
-python = "3.15.2"
+python = "3.15"
 
 [tasks.check]
 alias = "c"

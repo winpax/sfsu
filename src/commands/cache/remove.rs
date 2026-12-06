@@ -1,4 +1,4 @@
-use crate::contexts::ScoopContext;
+use crate::{contexts::ScoopContext, matching::PatternMatcher};
 use clap::Parser;
 
 use crate::{commands::Command, output::colours::eprintln_bright_yellow, wrappers::sizes::Size};
@@ -10,12 +10,9 @@ use super::CacheEntry;
 pub struct Args {
     #[clap(
         global = true,
-        help = "Regex pattern(s) for apps to remove cache entries for"
+        help = "Glob or regex pattern(s) for apps to remove cache entries for"
     )]
-    apps: Vec<String>,
-
-    #[clap(from_global)]
-    glob: bool,
+    apps: Vec<PatternMatcher>,
 }
 
 impl Command for Args {
@@ -25,7 +22,7 @@ impl Command for Args {
             return Ok(());
         }
 
-        let cache_entries = CacheEntry::match_paths(ctx, &self.apps, self.glob).await?;
+        let cache_entries = CacheEntry::match_paths(ctx, &self.apps).await?;
 
         let total_entires = cache_entries.len();
         let total_size = cache_entries

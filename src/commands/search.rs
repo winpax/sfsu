@@ -4,20 +4,17 @@ use itertools::Itertools;
 use rayon::prelude::*;
 
 use clap::Parser;
-use regex::Regex;
 
 use crate::{
     Architecture,
     buckets::Bucket,
     contexts::ScoopContext,
+    matching::PatternMatcher,
     packages::{Manifest, MergeDefaults, SearchMode},
     version::Version,
 };
 
-use crate::{
-    calm_panic::CalmUnwrap,
-    output::sectioned::{Children, Section, Sections, Text},
-};
+use crate::output::sectioned::{Children, Section, Sections, Text};
 
 #[derive(Debug, Clone)]
 #[must_use = "MatchCriteria has no side effects"]
@@ -39,7 +36,7 @@ impl MatchCriteria {
     /// Check if the name matches
     pub fn matches(
         file_name: &str,
-        pattern: &Regex,
+        pattern: &PatternMatcher,
         list_binaries: impl FnOnce() -> Vec<String>,
         mode: SearchMode,
     ) -> Self {
@@ -56,14 +53,14 @@ impl MatchCriteria {
         output
     }
 
-    fn match_names(&mut self, pattern: &Regex, file_name: &str) -> &mut Self {
+    fn match_names(&mut self, pattern: &PatternMatcher, file_name: &str) -> &mut Self {
         if pattern.is_match(file_name) {
             self.name = true;
         }
         self
     }
 
-    fn match_binaries(&mut self, pattern: &Regex, binaries: Vec<String>) -> &mut Self {
+    fn match_binaries(&mut self, pattern: &PatternMatcher, binaries: Vec<String>) -> &mut Self {
         let binary_matches = binaries
             .into_iter()
             .filter(|binary| pattern.is_match(binary))
@@ -99,11 +96,10 @@ impl MatchedManifest {
     pub fn new(
         ctx: &impl ScoopContext,
         manifest: Manifest,
-        pattern: &Regex,
+        pattern: &PatternMatcher,
         mode: SearchMode,
         arch: Architecture,
     ) -> MatchedManifest {
-        // TODO: Better display of output
         let bucket = unsafe { manifest.bucket() };
 
         let match_output = MatchCriteria::matches(
@@ -209,7 +205,7 @@ struct MatchedOutput {
 #[derive(Debug, Clone, Parser)]
 /// Search for a package
 pub struct Args {
-    #[clap(help = "The regex pattern to search for, using Rust Regex syntax")]
+    #[clap(help = "The glob or regex pattern to search for, using glob or Rust Regex syntax")]
     pattern: String,
 
     #[clap(
@@ -256,15 +252,9 @@ impl super::Command for Args {
                 (self.bucket, self.pattern)
             };
 
-        let pattern = {
-            Regex::new(&format!(
-                "{}{raw_pattern}",
-                if self.case_sensitive { "" } else { "(?i)" },
-            ))
-            .calm_expect(
-                "Invalid Regex provided. See https://docs.rs/regex/latest/regex/ for more info",
-            )
-        };
+        let pattern = raw_pattern
+            .parse::<PatternMatcher>()?
+            .case_sensitive(self.case_sensitive);
 
         let matching_buckets: Vec<Bucket> = match bucket.map(|name| Bucket::from_name(ctx, name)) {
             Some(Ok(bucket)) => vec![bucket],

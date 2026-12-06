@@ -1,7 +1,6 @@
 use clap::Parser;
 
 use crate::{buckets::Bucket, contexts::ScoopContext, packages::InstallManifest};
-use rayon::prelude::*;
 
 use crate::{
     commands,
@@ -17,14 +16,13 @@ pub struct Args {
 
 impl commands::Command for Args {
     fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
-        // TODO: Refactor
         let used_buckets = InstallManifest::list_all_unchecked(ctx)?
-            .par_iter()
+            .iter()
             .filter_map(|entry| entry.bucket.clone())
             .collect::<Vec<_>>();
 
         let unused_buckets = Bucket::list_all(ctx)?
-            .par_iter()
+            .iter()
             .filter_map(|bucket| {
                 if used_buckets.contains(&bucket.name().to_string()) {
                     None

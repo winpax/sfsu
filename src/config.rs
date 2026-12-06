@@ -15,6 +15,7 @@ pub mod shim;
 
 mod defaults;
 mod isolated;
+pub mod paths;
 mod skips;
 
 use skips::Skip;
@@ -85,16 +86,13 @@ pub struct Scoop {
     /// Choose scoop shim build
     pub shim: shim::ScoopShim,
 
-    #[serde(
-        default = "defaults::default_scoop_root_path",
-        deserialize_with = "defaults::deserialize_scoop_root_path"
-    )]
+    #[serde(default, skip_serializing_if = "Skip::skip")]
     /// Path to Scoop root directory
-    pub root_path: PathBuf,
+    pub root_path: paths::RootPath,
 
-    #[serde(default = "defaults::default_scoop_global_path")]
+    #[serde(default, skip_serializing_if = "Skip::skip")]
     /// Path to Scoop root directory for global apps
-    pub global_path: PathBuf,
+    pub global_path: paths::GlobalPath,
 
     /// For downloads, defaults to 'cache' folder under Scoop root directory
     pub cache_path: Option<PathBuf>,
@@ -125,7 +123,7 @@ pub struct Scoop {
     /// Ref: <https://docs.microsoft.com/dotnet/api/system.datetime.parse?view=netframework-4.5>
     pub hold_update_until: Option<String>,
 
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Skip::skip")]
     /// When set to `true` (default), Scoop will use `SCOOP_PATH` environment variable to store apps' `PATH`s.
     ///
     /// When set to arbitrary non-empty string, Scoop will use that string as the environment variable name instead.

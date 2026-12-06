@@ -26,8 +26,6 @@ pub struct Export {
     pub buckets: Vec<Bucket>,
 }
 
-// TODO: Remove this struct in favour of `MinInfo`
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 /// An installed app

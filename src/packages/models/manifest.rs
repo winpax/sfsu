@@ -32,7 +32,6 @@ pub struct Manifest {
     #[serde(rename = "$schema")]
     /// The schema of the manifest
     pub schema: Option<String>,
-    #[deprecated(note = "Use ## instead")]
     #[serde(rename = "_comment")]
     /// A comment.
     pub comment: Option<StringArray>,
@@ -167,7 +166,6 @@ pub struct InstallConfig {
     pub hash: Option<SingleOrArray<crate::hash::Hash>>,
     /// The installer configuration
     pub installer: Option<Installer>,
-    #[deprecated]
     pub msi: Option<StringArray>,
     pub post_install: Option<PowershellScript>,
     pub post_uninstall: Option<PowershellScript>,
@@ -320,7 +318,6 @@ pub struct HashExtraction {
     pub jsonpath: Option<String>,
     pub mode: Option<HashMode>,
     pub regex: Option<String>,
-    #[deprecated(note = "hash type is determined automatically")]
     #[serde(rename = "type")]
     pub extraction_type: Option<Type>,
     pub url: Option<String>,
@@ -428,13 +425,33 @@ pub enum Checkver {
 }
 
 #[skip_serializing_none]
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(untagged)]
 /// A single element, or an array
-// TODO: Implement serializing manually so as to enable serializing null if it is an empty array
 pub enum SingleOrArray<T> {
     Single(T),
     Array(Vec<T>),
+}
+
+impl<T: Serialize> Serialize for SingleOrArray<T> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        match self {
+            SingleOrArray::Single(x) => x.serialize(serializer),
+            SingleOrArray::Array(items) => {
+                if items.is_empty() {
+                    serializer.serialize_none()
+                } else if items.len() == 1 {
+                    // serialize as single if there is only one item
+                    items[0].serialize(serializer)
+                } else {
+                    items.serialize(serializer)
+                }
+            }
+        }
+    }
 }
 
 impl<T> SingleOrArray<T> {
@@ -643,5 +660,23 @@ mod tests {
         let sfsu_generated: Manifest = serde_json::from_str(SFSU_GENERATED).unwrap();
 
         assert_eq!(scoop_generated, sfsu_generated);
+    }
+
+    #[test]
+    fn test_serialize_single_or_array() {
+        let single = super::SingleOrArray::Single(1);
+        let single_array = super::SingleOrArray::Array(vec![1]);
+        let array = super::SingleOrArray::Array(vec![1, 2, 3]);
+        let empty_array: super::SingleOrArray<i32> = super::SingleOrArray::Array(vec![]);
+
+        let single_json = serde_json::to_string(&single).unwrap();
+        let single_array_json = serde_json::to_string(&single_array).unwrap();
+        let array_json = serde_json::to_string(&array).unwrap();
+        let empty_array_json = serde_json::to_string(&empty_array).unwrap();
+
+        assert_eq!(single_json, "1");
+        assert_eq!(single_array_json, "1");
+        assert_eq!(array_json, "[1,2,3]");
+        assert_eq!(empty_array_json, "null");
     }
 }
