@@ -1,7 +1,0 @@
-[package]
-edition = "2024"
-name = "dumps"
-version = "0.1.0"
-
-[dependencies]
-syntect = "5.3.0"
