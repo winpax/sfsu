@@ -65,7 +65,6 @@ cfg-if = "1.0"
 chrono = { version = "0.4", features = [
 	"clock",
 	"serde",
-	"std",
 ], default-features = false }
 clap = { version = "4.6", features = [
 	"derive",
@@ -77,18 +76,14 @@ clap = { version = "4.6", features = [
 console = { version = "0.16", features = ["windows-console-colors"] }
 const_format = "0.2"
 crossterm = "0.29"
-derive_more = { version = "2.0", features = ["deref_mut", "deref", "as_ref"] }
+derive_more = { version = "2.0", features = ["as_ref", "deref", "deref_mut"] }
 dialoguer = "0.12"
 digest = { version = "0.11", optional = true }
 dirs = "7.0"
 dunce = "1.0"
 futures = "0.3"
 git2 = "0.21"
-gix = { version = "0.91", features = [
-	"blocking-http-transport-reqwest",
-	"blocking-network-client",
-	"worktree-mutation",
-] }
+gix = { version = "0.91", features = ["blocking-http-transport-reqwest"] }
 gix-object = "0.67"
 globset = { version = "0.4.22", features = ["simd-accel"] }
 hashbrown = "0.17"
@@ -96,8 +91,8 @@ human-panic = "2.0"
 indexmap = { version = "2.14", features = ["rayon"] }
 indicatif = { version = "0.18", features = [
 	"improved_unicode",
-	"tokio",
 	"rayon",
+	"tokio",
 ] }
 itertools = "0.15"
 log = { version = "0.4", features = ["std"] }
@@ -113,11 +108,11 @@ prodash = { version = "31", features = [
 ] }
 quick-xml = { version = "0.42", optional = true, features = ["serialize"] }
 quork = { version = "0.9", path = "./crates/quork", default-features = false, features = [
-	"traits",
 	"macros",
 	"root",
+	"traits",
 ] }
-ratatui = { version = "0.30", features = ["macros"] }
+ratatui = "0.30"
 rayon = "1.10"
 regex = "1.12"
 reqwest = { version = "0.13", features = [
@@ -141,7 +136,6 @@ sxd-xpath = { version = "0.4", optional = true }
 syntect = { version = "5.3", default-features = false, features = [
 	"parsing",
 	"regex-fancy",
-	"dump-load",
 ] }
 thiserror = "2.0"
 tokio = { version = "1.54", features = ["full"] }
@@ -151,9 +145,8 @@ urlencoding = { version = "2.1", optional = true }
 which = "8.0"
 windows = { version = "0.101", features = [
 	"Win32_Storage_FileSystem",
-	"Win32_UI_Shell",
-	"Win32_System_Diagnostics",
 	"Win32_System_Diagnostics_ToolHelp",
+	"Win32_UI_Shell",
 ] }
 windows-version = "0.101"
 winreg = "0.56"
@@ -164,10 +157,9 @@ criterion = { version = "0.8", features = ["async_tokio", "html_reports"] }
 rayon = "1.10"
 rstest = "0.29"
 tokio = { version = "1.37", features = [
-	"rt",
-	"rt-multi-thread",
 	"macros",
 	"process",
+	"rt-multi-thread",
 ] }
 url = "2.5"
 
