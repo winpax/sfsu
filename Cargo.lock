@@ -175,7 +175,7 @@ dependencies = [
 [[package]]
 name = "async_vt3"
 version = "0.8.1"
-source = "git+https://github.com/winpax/vt3.git#4f123b7c05f3e70e5623703aa1f95e66d2af5224"
+source = "git+https://github.com/winpax/vt3.git#3f5555023a5cc325d75b532b17e2ea31a3d1a7f7"
 dependencies = [
  "base64 0.23.1",
  "reqwest 0.13.5",
