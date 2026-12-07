@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.3]
+
 ### Fixed
 
 - Release issues with build uploads
@@ -218,7 +220,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For older version's changelogs, see the [releases](https://github.com/winpax/sfsu/releases) page.
 
-[Unreleased]: https://github.com/winpax/sfsu/compare/v1.18.1...HEAD
+[Unreleased]: https://github.com/winpax/sfsu/compare/v1.18.3...HEAD
+[1.18.3]: https://github.com/winpax/sfsu/releases/tag/v1.18.3
+[1.18.2]: https://github.com/winpax/sfsu/releases/tag/v1.18.2
 [1.18.1]: https://github.com/winpax/sfsu/releases/tag/v1.18.1
 [1.18.0]: https://github.com/winpax/sfsu/releases/tag/v1.18.0
 [1.17.4]: https://github.com/winpax/sfsu/releases/tag/v1.17.4
