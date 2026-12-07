@@ -57,6 +57,7 @@ v2 = []
 
 [dependencies]
 anyhow = "1.0"
+async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git" }
 base64 = { version = "0.23", optional = true }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
@@ -147,7 +148,6 @@ tokio = { version = "1.54", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"], optional = true }
 url = { version = "2.5", features = ["serde"], optional = true }
 urlencoding = { version = "2.1", optional = true }
-vt3 = "0.7"
 which = "8.0"
 windows = { version = "0.101", features = [
 	"Win32_Storage_FileSystem",
