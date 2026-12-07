@@ -3,6 +3,26 @@ idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]
 python = "3.15"
+"http:nasm" = {
+	version = "3.02",
+	platforms = {
+		linux-x64 = {
+			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/linux/nasm-{{ version }}-0.fc43.x86_64.rpm"
+		},
+		macos-arm64 = {
+			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip"
+		},
+		macos-x64 = {
+			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip"
+		},
+		windows-x32 = {
+			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win32/nasm-{{ version }}-win32.zip"
+		},
+		windows-x64 = {
+			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win64/nasm-{{ version }}-win64.zip"
+		}
+	},
+}
 
 [tasks.check]
 alias = "c"
