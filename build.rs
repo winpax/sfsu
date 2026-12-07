@@ -16,7 +16,8 @@ fn get_contributors((owner, repo): (&str, &str)) -> Result<String, Box<dyn Error
 
     if let Ok(api_key) = std::env::var("CONTRIBUTORS_TOKEN") {
         let contributors = Contributors::new(api_key, owner.into(), repo.into())?;
-        let contributors = tokio::runtime::Runtime::new()?.block_on(contributors.into_future())?;
+        let contributors = tokio::runtime::Runtime::new()?
+            .block_on(async move { contributors.get_contributors().await })?;
 
         let contributors = contributors
             .into_iter()
@@ -58,8 +59,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     res.set_manifest(WIN_MANIFEST);
 
     if let Err(e) = res.compile() {
-		eprintln!("Failed to compile Windows resource: {e}");
-	}
+        eprintln!("Failed to compile Windows resource: {e}");
+    }
 
     let lockfile = Lockfile::new();
 
@@ -92,20 +93,6 @@ fn append_shadow_hooks(mut file: &File) -> shadow_rs::SdResult<()> {
     };
 
     writeln!(file, "pub mod sfsu {{\n{sfsu_contribs}\n}}")?;
-
-    let sprinkles_contribs = {
-        let contributors = get_contributors(("winpax", "sprinkles"));
-
-        match contributors {
-            Ok(contributors) => contributors,
-            Err(e) if std::env::var("IS_RELEASE").is_ok_and(|v| v == "true") => {
-                panic!("Getting contributors failed with error: {e}");
-            }
-            _ => "pub const CONTRIBUTORS: [(&str, &str); 0] = [];".to_string(),
-        }
-    };
-
-    writeln!(file, "pub mod sprinkles {{\n{sprinkles_contribs}\n}}")?;
 
     let lockfile = Lockfile::new();
 

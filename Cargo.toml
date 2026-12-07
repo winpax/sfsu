@@ -165,7 +165,7 @@ tokio = { version = "1.37", features = [
 url = "2.5"
 
 [build-dependencies]
-contribs = { git = "https://github.com/winpax/contribs.git", version = "0.1" }
+contribs = { version = "*", path = "crates/contribs" }
 dotenv = "0.15"
 git2 = "0.21"
 heck = "0.5"
