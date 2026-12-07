@@ -1,0 +1,3 @@
+[submodule "crates/themes/assets/themes/catppuccin"]
+	path = crates/themes/assets/themes/catppuccin
+	url = https://github.com/SchweGELBin/catppuccin-bat-sub.git

@@ -17,7 +17,6 @@ keywords = ["api", "scoop", "windows", "package", "manager"]
 license = "MIT OR Apache-2.0"
 name = "sprinkles-rs"
 repository = "https://github.com/winpax/sprinkles"
-rust-version = "1.88"
 version = "0.23.0"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

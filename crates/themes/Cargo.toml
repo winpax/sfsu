@@ -1,0 +1,16 @@
+[package]
+edition = "2024"
+name = "themes"
+version = "0.1.0"
+
+[dependencies]
+bincode = { version = "1", default-features = false }
+syntect = { version = "5.3", default-features = false, features = [
+	"regex-fancy",
+	"parsing",
+] }
+
+[build-dependencies]
+syntect = { version = "5.3", default-features = false, features = [
+	"default-fancy",
+] }

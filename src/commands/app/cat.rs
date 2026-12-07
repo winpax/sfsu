@@ -2,6 +2,11 @@ use std::{fs::File, io::Read, sync::atomic::Ordering};
 
 use crate::{contexts::ScoopContext, packages::reference::package};
 use clap::Parser;
+use syntect::{
+    easy::HighlightLines,
+    highlighting::Style,
+    util::{LinesWithEndings, as_24_bit_terminal_escaped},
+};
 
 use crate::{COLOR_ENABLED, abandon};
 
@@ -23,23 +28,32 @@ impl super::Command for Args {
         let manifest = &manifests[0];
 
         let manifest_content = {
-            let mut buf = vec![];
+            let mut buf = String::new();
 
             let mut file = File::open(manifest)?;
-            file.read_to_end(&mut buf)?;
+            file.read_to_string(&mut buf)?;
 
             buf
         };
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
-            use bat::PrettyPrinter;
+            let ts = themes::load_themes()?;
+            let theme = ts.themes.get("Catppuccin Mocha").unwrap();
 
-            PrettyPrinter::new()
-                .input_from_bytes(&manifest_content)
-                .language("json")
-                .print()?;
+            let ps = themes::load_syntaxes()?;
+            let syntax = ps.find_syntax_by_extension("json").unwrap();
+
+            let mut highlighter = HighlightLines::new(syntax, theme);
+
+            for line in LinesWithEndings::from(&manifest_content) {
+                let ranges: Vec<(Style, &str)> = highlighter.highlight_line(line, &ps).unwrap();
+                print!("{}", as_24_bit_terminal_escaped(&ranges[..], false));
+            }
+
+            // Clear the formatting
+            println!("\x1b[0m");
         } else {
-            print!("{}", String::from_utf8_lossy(&manifest_content));
+            print!("{manifest_content}");
         }
 
         Ok(())

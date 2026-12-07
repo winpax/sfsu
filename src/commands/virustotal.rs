@@ -19,14 +19,14 @@ use crate::{
     output::colours::{eprintln_green, eprintln_red, eprintln_yellow},
 };
 
-impl RecoverableError for vt3::error::VtError {
+impl RecoverableError for async_vt3::error::VtError {
     fn recoverable(&self) -> bool {
         matches!(
             self,
-            vt3::error::VtError::TransientError
-                | vt3::error::VtError::AlreadyExistsError
-                | vt3::error::VtError::NotFoundError
-                | vt3::error::VtError::NotAvailableYet
+            async_vt3::error::VtError::TransientError
+                | async_vt3::error::VtError::AlreadyExistsError
+                | async_vt3::error::VtError::NotFoundError
+                | async_vt3::error::VtError::NotAvailableYet
         )
     }
 }
@@ -132,7 +132,7 @@ impl super::Command for Args {
             "No virustotal api key found.\n  Get one at https://www.virustotal.com/gui/my-apikey and set with\n  scoop config virustotal_api_key <API key>",
         );
 
-        let client = vt3::VtClient::new(&api_key).user_agent(USER_AGENT);
+        let client = async_vt3::VtClient::new(&api_key).user_agent(USER_AGENT);
 
         #[allow(clippy::redundant_closure)]
         let manifests = if self.all {
@@ -189,11 +189,7 @@ impl super::Command for Args {
 
                     let result = match search_type {
                         SearchType::FileHash(hash) => {
-                            let result = tokio::task::spawn_blocking(move || {
-                                client.file_info(&hash.to_string())
-                            })
-                            .await?
-                            .recoverable();
+                            let result = client.file_info(&hash.to_string()).await.recoverable();
 
                             match result {
                                 Some(result) => serde_json::to_value(result?)?,
@@ -203,9 +199,7 @@ impl super::Command for Args {
                             }
                         }
                         SearchType::Url(url) => {
-                            let result = tokio::task::spawn_blocking(move || client.url_info(&url))
-                                .await?
-                                .recoverable();
+                            let result = client.url_info(&url).await.recoverable();
 
                             match result {
                                 Some(result) => serde_json::to_value(result?)?,

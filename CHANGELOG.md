@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skip serialising `use_isolated_path`, `root_path` and `global_path` in Scoop if it is set to the default option.
 - Full support for using globs in user facing commands.
   - Regex will still take precedent until v2
+- Replaced `vt3` crate with custom async implementation
+  - Should result in slightly lower overhead, and faster compile times due to less crates being included
+- Replaced `bat` crate with direct use of `syntect` for syntax highlighting
+  - Should result in a smaller binary and lower overhead in the `cat` command
 
 ## [1.18.2]
 
