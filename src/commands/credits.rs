@@ -36,7 +36,7 @@ mod titles {
     );
     pub const CONTRIBUTORS: &str = "💖 Many thanks to all our incredible contributors 💖";
     pub const SFSU_CONTRIBUTORS: &str = "🛹 In sfsu 🛹";
-    pub const SPRINKLES_CONTRIBUTORS: &str = "🍨 And in sprinkles 🍨";
+    pub const CATPPUCCIN_CONTRIBUTORS: &str = "☕ Thanks to Catppuccin ☕";
     pub const PACKAGES: &str = formatcp!(
         "📦 And all the incredible {} crates we use 📦",
         crate::shadow::PACKAGES.len()
@@ -117,7 +117,7 @@ impl super::Command for Args {
             #[derive(Debug, Clone, Serialize)]
             struct JsonOutput<'a> {
                 contributors: Vec<Contributor<'a>>,
-                sprinkles_contributors: Vec<Contributor<'a>>,
+                extra: Vec<Contributor<'a>>,
 
                 #[serde(skip_serializing_if = "Vec::is_empty")]
                 packages: Vec<Package<'a>>,
@@ -140,10 +140,10 @@ impl super::Command for Args {
                 .map(|(name, url)| Contributor { name, url })
                 .collect_vec();
 
-            let sprinkles_contributors = shadow::sprinkles::CONTRIBUTORS
-                .into_iter()
-                .map(|(name, url)| Contributor { name, url })
-                .collect_vec();
+            let extra = vec![Contributor {
+                name: "Catppuccin",
+                url: "https://catppuccin.com/",
+            }];
 
             let packages = if self.packages {
                 shadow::PACKAGES
@@ -156,7 +156,7 @@ impl super::Command for Args {
 
             let output = JsonOutput {
                 contributors,
-                sprinkles_contributors,
+                extra,
                 packages,
             };
 
@@ -179,14 +179,8 @@ impl super::Command for Args {
                 println!("{url}");
             }
 
-            println!();
-            println!("{}", titles::SPRINKLES_CONTRIBUTORS);
-            println!();
-
-            for (name, url) in shadow::sprinkles::CONTRIBUTORS {
-                let url = Url::new(name, url.to_string());
-                println!("{url}");
-            }
+            println!("{}", titles::CATPPUCCIN_CONTRIBUTORS);
+            println!("Used for highlighting in the terminal UI. Sourced under the MIT license.");
 
             if self.packages {
                 println!();
@@ -236,16 +230,9 @@ impl Args {
         );
 
         items.extend(vec![
-            Text::raw(""),
-            Text::styled(titles::SPRINKLES_CONTRIBUTORS, TITLE_STYLE),
-            Text::raw(""),
+            Text::styled(titles::CATPPUCCIN_CONTRIBUTORS, TITLE_STYLE),
+            Text::raw("Used for highlighting in the terminal UI. Sourced under the MIT license."),
         ]);
-
-        items.extend(
-            shadow::sprinkles::CONTRIBUTORS
-                .into_iter()
-                .map(|(name, url)| Text::from(format!("{name} ({url})"))),
-        );
 
         if self.packages {
             items.extend(vec![
