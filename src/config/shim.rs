@@ -12,10 +12,18 @@ pub enum ScoopShim {
     #[default]
     /// Use the kiennq shim
     Kiennq,
-    /// Use the scoopcs shim
-    Scoopcs,
     /// Use the 71 shim
     SeventyOne,
+    /// Use the scoop cs shim
+    ScoopCs,
+    /// Use the scoop cpp shim
+    ScoopCpp,
+    /// Use the scoop rs shim
+    ScoopRs,
+    /// Use the scoop zig shim
+    ScoopZig,
+    /// Use a custom shim
+    Other(String),
 }
 
 impl Serialize for ScoopShim {
@@ -23,13 +31,17 @@ impl Serialize for ScoopShim {
     where
         S: serde::Serializer,
     {
+        let branch = BranchConfigMockable::load_branch().unwrap_or_default();
+
         let mut shim_name: Cow<'_, str> = Cow::from(match self {
             ScoopShim::Kiennq => "kiennq",
-            ScoopShim::Scoopcs => "scoopcs",
+            ScoopShim::ScoopCs => "scoopcs",
             ScoopShim::SeventyOne => "71",
+            ScoopShim::ScoopCpp => "cpp",
+            ScoopShim::ScoopRs => "rs",
+            ScoopShim::ScoopZig => "zig",
+            ScoopShim::Other(x) => x.as_str(),
         });
-
-        let branch = BranchConfigMockable::load_branch().unwrap_or_default();
 
         if branch == ScoopBranch::Develop {
             shim_name.to_mut().insert_str(0, "scoop-shim-");
@@ -48,11 +60,15 @@ impl<'de> Deserialize<'de> for ScoopShim {
 
         match s.trim_start_matches("scoop-shim-").to_lowercase().as_str() {
             "kiennq" => Ok(ScoopShim::Kiennq),
-            "scoopcs" => Ok(ScoopShim::Scoopcs),
             "71" => Ok(ScoopShim::SeventyOne),
+            "scoopcs" => Ok(ScoopShim::ScoopCs),
+            "cs" => Ok(ScoopShim::ScoopCs),
+            "cpp" => Ok(ScoopShim::ScoopCpp),
+            "rs" => Ok(ScoopShim::ScoopRs),
+            "zig" => Ok(ScoopShim::ScoopZig),
             variant => Err(serde::de::Error::unknown_variant(
                 variant,
-                &["kiennq", "scoopcs", "71"],
+                &["kiennq", "scoopcs", "71", "cs", "cpp", "rs", "zig"],
             )),
         }
     }
