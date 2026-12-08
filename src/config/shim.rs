@@ -43,7 +43,10 @@ impl Serialize for ScoopShim {
             ScoopShim::Other(x) => x.as_str(),
         });
 
-        if branch == ScoopBranch::Develop {
+        if branch == ScoopBranch::Develop
+            // ignore the "other" variant, as it is a custom shim and should not be prefixed
+            && !matches!(self, ScoopShim::Other(_))
+        {
             shim_name.to_mut().insert_str(0, "scoop-shim-");
         }
 
