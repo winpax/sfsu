@@ -49,4 +49,4 @@ flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 '''
 
 [tasks.ci]
-depends = ["check", "build:all", "release:all"]
+depends = ["check", "release:all"]
