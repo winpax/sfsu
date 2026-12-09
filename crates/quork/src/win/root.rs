@@ -21,7 +21,7 @@ pub fn is_elevated() -> Result<bool> {
         let mut token = INVALID_HANDLE_VALUE;
 
         let elevated = {
-            if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
+            if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw mut token) == 0 {
                 return Err(Error::ProcessToken);
             }
 
@@ -34,7 +34,7 @@ pub fn is_elevated() -> Result<bool> {
                 TokenElevation,
                 elevation.as_mut_ptr().cast(),
                 size,
-                &mut size,
+                &raw mut size,
             ) == 0
             {
                 if CloseHandle(token) == 0 {
