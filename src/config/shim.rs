@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::branch::{BranchConfigMockable, ScoopBranch};
 
-#[derive(Debug, Default,  Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 /// Scoop shim builds
 pub enum ScoopShim {
     #[default]
@@ -64,8 +64,7 @@ impl<'de> Deserialize<'de> for ScoopShim {
         match s.trim_start_matches("scoop-shim-").to_lowercase().as_str() {
             "kiennq" => Ok(ScoopShim::Kiennq),
             "71" => Ok(ScoopShim::SeventyOne),
-            "scoopcs" => Ok(ScoopShim::ScoopCs),
-            "cs" => Ok(ScoopShim::ScoopCs),
+            "scoopcs" | "cs" => Ok(ScoopShim::ScoopCs),
             "cpp" => Ok(ScoopShim::ScoopCpp),
             "rs" => Ok(ScoopShim::ScoopRs),
             "zig" => Ok(ScoopShim::ScoopZig),
@@ -98,7 +97,7 @@ mod tests {
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"kiennq\"");
 
-        let shim = ScoopShim::Scoopcs;
+        let shim = ScoopShim::ScoopCs;
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoopcs\"");
 
@@ -124,7 +123,7 @@ mod tests {
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoop-shim-kiennq\"");
 
-        let shim = ScoopShim::Scoopcs;
+        let shim = ScoopShim::ScoopCs;
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoop-shim-scoopcs\"");
 

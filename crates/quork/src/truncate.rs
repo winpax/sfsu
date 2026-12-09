@@ -77,41 +77,6 @@ impl<T: fmt::Display> fmt::Display for Truncate<T> {
     }
 }
 
-#[must_use]
-#[deprecated = "This is no longer used internally, and was never intended to be used externally"]
-/// A wrapper over a writer that truncates the output to a certain length
-///
-/// Primarily intended to be used through the [`Truncate`] struct
-pub struct TruncatedFormatter<'a> {
-    remaining: usize,
-    writer: &'a mut fmt::Formatter<'a>,
-}
-
-#[allow(deprecated)]
-impl<'a> TruncatedFormatter<'a> {
-    /// Construct a new [`TruncatedFormatter`] from the provided writer and length
-    pub fn new(writer: &'a mut fmt::Formatter<'a>, length: usize) -> Self {
-        Self {
-            remaining: length,
-            writer,
-        }
-    }
-}
-
-#[allow(deprecated)]
-impl fmt::Write for TruncatedFormatter<'_> {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        if self.remaining < s.len() {
-            self.writer.write_str(&s[0..self.remaining])?;
-            self.remaining = 0;
-            Ok(())
-        } else {
-            self.remaining -= s.len();
-            self.writer.write_str(s)
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::Truncate;
