@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::branch::{BranchConfigMockable, ScoopBranch};
 
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
+#[derive(Debug, Default,  Clone, PartialEq, Eq)]
 /// Scoop shim builds
 pub enum ScoopShim {
     #[default]
