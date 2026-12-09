@@ -2,37 +2,18 @@
 idiomatic_version_file_enable_tools = ["rust"]
 
 [tools]
-python = "3.15"
-"http:nasm" = {
-	version = "3.02",
-	platforms = {
-		linux-x64 = {
-			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/linux/nasm-{{ version }}-0.fc43.x86_64.rpm"
-		},
-		macos-arm64 = {
-			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip"
-		},
-		macos-x64 = {
-			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip"
-		},
-		windows-x32 = {
-			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win32/nasm-{{ version }}-win32.zip"
-		},
-		windows-x64 = {
-			url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win64/nasm-{{ version }}-win64.zip"
-		}
-	},
-}
+"http:nasm" = { version = "3.02", platforms = { linux-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/linux/nasm-{{ version }}-0.fc43.x86_64.rpm" }, macos-arm64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }, macos-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }, windows-x32 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win32/nasm-{{ version }}-win32.zip" }, windows-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win64/nasm-{{ version }}-win64.zip" } } }
+python      = "3.15"
 
 [tasks.check]
 alias = "c"
-run = "cargo clippy"
+run   = "cargo clippy"
 
 [tasks."build:all"]
 run = [
-	{ task = "build --target x86_64{{ vars.target }}" },
-	{ task = "build --target i686{{ vars.target }}" },
 	{ task = "build --target aarch64{{ vars.target }}" },
+	{ task = "build --target i686{{ vars.target }}" },
+	{ task = "build --target x86_64{{ vars.target }}" },
 ]
 usage = '''
 flag "--beta" help="Build with the beta feature enabled" env="BETA_BUILD"
@@ -40,9 +21,9 @@ flag "--beta" help="Build with the beta feature enabled" env="BETA_BUILD"
 
 [tasks."release:all"]
 run = [
-	{ task = "release --arch x86_64" },
-	{ task = "release --arch i686" },
 	{ task = "release --arch aarch64" },
+	{ task = "release --arch i686" },
+	{ task = "release --arch x86_64" },
 ]
 usage = '''
 flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
