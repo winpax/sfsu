@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.119.0]
+
+### Changed
+
+- Updated missing error message for virustotal command
+- Added request caching to virustotal command
+
 ## [0.118.4]
 
 ### Changed
