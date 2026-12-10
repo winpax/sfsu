@@ -15,7 +15,7 @@ where
     where
         S: serde::Serializer,
     {
-        (&self.value, &self.saved).serialize(serializer)
+        (&self.saved, &self.value).serialize(serializer)
     }
 }
 
