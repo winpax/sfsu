@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0]
+
+### Changed
+
+- Updated missing error message for virustotal command
+- Added request caching to virustotal command
+
 ## [1.18.3]
 
 ### Fixed
@@ -221,7 +228,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For older version's changelogs, see the [releases](https://github.com/winpax/sfsu/releases) page.
 
-[Unreleased]: https://github.com/winpax/sfsu/compare/v1.18.3...HEAD
+[Unreleased]: https://github.com/winpax/sfsu/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/winpax/sfsu/releases/tag/v1.19.0
 [1.18.3]: https://github.com/winpax/sfsu/releases/tag/v1.18.3
 [1.18.2]: https://github.com/winpax/sfsu/releases/tag/v1.18.2
 [1.18.1]: https://github.com/winpax/sfsu/releases/tag/v1.18.1
