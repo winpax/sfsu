@@ -89,7 +89,7 @@ where
             PathBuf::from(a.as_str()).join(b.as_str())
         };
 
-        prefix.join(hash_string)
+        self.cache_path.join(prefix).join(hash_string)
     }
 
     fn write_bytes(&self, key: PathBuf, bytes: &[u8]) -> super::Result<()> {
@@ -112,6 +112,10 @@ where
 
     fn get_timeout(&self) -> Option<Duration> {
         self.timeout
+    }
+
+    fn has_derived_key(&self, key: PathBuf) -> super::Result<bool> {
+        Ok(key.try_exists()?)
     }
 }
 
