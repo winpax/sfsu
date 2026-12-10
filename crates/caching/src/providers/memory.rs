@@ -28,8 +28,8 @@ impl<K, T> MemoryCache<K, T> {
     }
 }
 
-impl<K: Hash + Eq, T: for<'de> serde::Deserialize<'de> + serde::Serialize> CacheProvider<T, K>
-    for MemoryCache<K, T>
+impl<K: Clone + Hash + Eq, T: for<'de> serde::Deserialize<'de> + serde::Serialize>
+    CacheProvider<T, K> for MemoryCache<K, T>
 {
     type DerivedKey = K;
 
