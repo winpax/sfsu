@@ -61,8 +61,7 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
 
     fn set(&self, key: K, value: T) -> Result<()> {
         let key = self.derive_key(key);
-        let mut buf = vec![];
-        postcard::to_slice(&value, buf.as_mut())?;
+        let buf = postcard::to_allocvec(&value)?;
 
         self.write_bytes(key, buf.as_ref())
     }
