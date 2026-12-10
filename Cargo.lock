@@ -392,6 +392,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91f31660ea130ce1816a0025f078cc9805aa40e6d4bf9e6f464effaea7c4c6fc"
 
 [[package]]
+name = "caching"
+version = "0.1.0"
+dependencies = [
+ "dirs",
+ "postcard",
+ "rstest",
+ "serde",
+ "thiserror 2.0.27",
+]
+
+[[package]]
 name = "cast"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
