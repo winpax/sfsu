@@ -32,9 +32,9 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
     type DerivedKey;
 
     fn derive_key(&self, key: K) -> Self::DerivedKey;
-    fn write_bytes(&mut self, key: Self::DerivedKey, bytes: &[u8]) -> Result<()>;
+    fn write_bytes(&self, key: Self::DerivedKey, bytes: &[u8]) -> Result<()>;
     fn read_bytes(&self, key: Self::DerivedKey) -> Result<Vec<u8>>;
-    fn clear_key(&mut self, key: Self::DerivedKey) -> Result<()>;
+    fn clear_key(&self, key: Self::DerivedKey) -> Result<()>;
     fn get_timeout(&self) -> Option<Duration>;
 
     fn check_timeout(&self, entry: &CacheEntry<T>) -> bool {
@@ -59,7 +59,7 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
         Ok(x)
     }
 
-    fn set(&mut self, key: K, value: T) -> Result<()> {
+    fn set(&self, key: K, value: T) -> Result<()> {
         let key = self.derive_key(key);
         let mut buf = vec![];
         postcard::to_slice(&value, buf.as_mut())?;
@@ -67,7 +67,7 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
         self.write_bytes(key, buf.as_ref())
     }
 
-    fn invalidate(&mut self, key: K) -> Result<()> {
+    fn invalidate(&self, key: K) -> Result<()> {
         let key = self.derive_key(key);
         self.clear_key(key)
     }

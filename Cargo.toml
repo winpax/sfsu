@@ -155,6 +155,7 @@ winreg = "0.56"
 [dev-dependencies]
 anyhow = "1.0"
 criterion = { version = "0.8", features = ["async_tokio", "html_reports"] }
+rand = "0.10.5"
 rayon = "1.10"
 rstest = "0.29"
 tokio = { version = "1.37", features = [
