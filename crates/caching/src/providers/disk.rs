@@ -57,11 +57,13 @@ impl<T> DiskCache<T> {
     }
 }
 
-impl<T> CacheProvider<T, PathBuf> for DiskCache<T>
+impl<T, K: Hash> CacheProvider<T, K> for DiskCache<T>
 where
     T: for<'de> serde::Deserialize<'de> + serde::Serialize,
 {
-    fn derive_key(&self, key: &str) -> PathBuf {
+    type DerivedKey = PathBuf;
+
+    fn derive_key(&self, key: K) -> PathBuf {
         fn write_hex(bytes: &[u8]) -> String {
             bytes.iter().map(|b| format!("{:02x}", b)).collect()
         }
@@ -106,6 +108,10 @@ where
     fn clear_key(&mut self, key: PathBuf) -> super::Result<()> {
         std::fs::remove_file(key)?;
         Ok(())
+    }
+
+    fn get_timeout(&self) -> Option<Duration> {
+        self.timeout
     }
 }
 

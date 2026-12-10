@@ -3,8 +3,8 @@ use std::time::SystemTime;
 use serde::{Deserialize, Serialize};
 
 pub struct CacheEntry<T> {
-    saved: SystemTime,
-    value: T,
+    pub(crate) saved: SystemTime,
+    pub(crate) value: T,
 }
 
 impl<T> Serialize for CacheEntry<T>
