@@ -9,8 +9,10 @@ use crate::{
     requests::USER_AGENT,
 };
 use anyhow::Context;
+use caching::providers::{CacheProvider, disk::DiskCache};
 use clap::{Parser, ValueEnum};
 use rayon::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     calm_panic::CalmUnwrap,
@@ -78,14 +80,26 @@ impl StrippedManifest {
     }
 }
 
-/// Value should be a `Root` object
-fn extract_info(value: &serde_json::Value) -> anyhow::Result<(u64, u64)> {
-    let stats = &value["data"]["attributes"]["last_analysis_stats"];
-    let detected = stats["malicious"].as_u64().context("no malicious")?
-        + stats["suspicious"].as_u64().context("no suspicious")?;
-    let total = detected + stats["undetected"].as_u64().context("no undetected")?;
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+struct VirustotalResult {
+    detected: u64,
+    total: u64,
+}
 
-    Ok((detected, total))
+impl VirustotalResult {
+    /// Value should be a `Root` object
+    fn extract_info(value: &serde_json::Value) -> anyhow::Result<Self> {
+        let stats = &value["data"]["attributes"]["last_analysis_stats"];
+        let detected = stats["malicious"].as_u64().context("no malicious")?
+            + stats["suspicious"].as_u64().context("no suspicious")?;
+        let total = detected + stats["undetected"].as_u64().context("no undetected")?;
+
+        Ok(VirustotalResult { detected, total })
+    }
+
+    fn to_status(&self) -> Status {
+        Status::from_stats(self.detected, self.total)
+    }
 }
 
 #[derive(Debug, Clone, Parser)]
@@ -160,6 +174,8 @@ impl super::Command for Args {
             .with_style(style(Some(ProgressOptions::PosLen), None));
 
         let rate_limiter = RateLimiter::new(4, Duration::from_secs(5));
+        let cache = DiskCache::<VirustotalResult>::new(None, "virustotal_cache")
+            .context("Missing cache directory")?;
 
         let matches = manifests
             .into_iter()
@@ -184,46 +200,59 @@ impl super::Command for Args {
                 let client = client.clone();
                 let pb = pb.clone();
                 let rate_limiter = rate_limiter.clone();
+                let cache = cache.clone();
                 async move {
-                    rate_limiter.wait().await;
+                    let key: &str = match search_type {
+                        SearchType::FileHash(ref hash) => &hash.to_string(),
+                        SearchType::Url(ref url) => url,
+                    };
+                    let cache_match = cache.has_key(key)?;
 
-                    let result = match search_type {
-                        SearchType::FileHash(hash) => {
-                            let result = client.file_info(&hash.to_string()).await.recoverable();
+                    let status_info = if cache_match {
+                        cache.get(key)?
+                    } else {
+                        rate_limiter.wait().await;
 
-                            match result {
-                                Some(result) => serde_json::to_value(result?)?,
-                                _ => {
-                                    return anyhow::Ok((manifest, None));
+                        let result = match search_type {
+                            SearchType::FileHash(_) => {
+                                let result = client.file_info(key).await.recoverable();
+
+                                match result {
+                                    Some(result) => serde_json::to_value(result?)?,
+                                    _ => {
+                                        return anyhow::Ok((manifest, None));
+                                    }
                                 }
                             }
-                        }
-                        SearchType::Url(url) => {
-                            let result = client.url_info(&url).await.recoverable();
+                            SearchType::Url(_) => {
+                                let result = client.url_info(key).await.recoverable();
 
-                            match result {
-                                Some(result) => serde_json::to_value(result?)?,
-                                None => return anyhow::Ok((manifest, None)),
+                                match result {
+                                    Some(result) => serde_json::to_value(result?)?,
+                                    None => return anyhow::Ok((manifest, None)),
+                                }
                             }
-                        }
-                    };
+                        };
 
-                    let (detected, total) = extract_info(&serde_json::to_value(result)?)?;
+                        VirustotalResult::extract_info(&result)?
+                    };
 
                     pb.inc(1);
 
-                    anyhow::Ok((
-                        manifest,
-                        Some((Status::from_stats(detected, total), detected, total)),
-                    ))
+                    anyhow::Ok((manifest, Some((status_info.to_status(), status_info))))
                 }
             });
 
         let matches = futures::future::try_join_all(matches).await?;
 
         for (manifest, result) in matches {
-            if let Some((file_status, detected, total)) = result {
-                self.handle_output(manifest, file_status, detected, total)?;
+            if let Some((file_status, status_info)) = result {
+                self.handle_output(
+                    manifest,
+                    file_status,
+                    status_info.detected,
+                    status_info.total,
+                )?;
             } else {
                 eprintln!(
                     "Error while getting info for {}. Try again later.",

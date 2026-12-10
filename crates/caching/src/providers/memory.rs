@@ -7,11 +7,15 @@ use std::{
 
 use crate::providers::CacheProvider;
 
+#[derive(Debug, Clone)]
 pub struct MemoryCache<K, T> {
     timeout: Option<Duration>,
     cache: Arc<Mutex<HashMap<K, Vec<u8>>>>,
     _phantom: std::marker::PhantomData<T>,
 }
+
+unsafe impl<K, T> Send for MemoryCache<K, T> {}
+unsafe impl<K, T> Sync for MemoryCache<K, T> {}
 
 impl<K, T> MemoryCache<K, T> {
     /// Creates a new MemoryCache with the specified timeout.
