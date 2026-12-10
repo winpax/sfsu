@@ -181,7 +181,7 @@ impl super::Command for Args {
 
         let cache = (self.cache)
             .then(|| {
-                DiskCache::<VirustotalResult>::new(None, "virustotal_cache")
+                DiskCache::<VirustotalResult>::new(None, "sfsu-virustotal-cache")
                     .context("Missing cache directory")
             })
             .transpose()?;
@@ -229,8 +229,9 @@ impl super::Command for Args {
                         rate_limiter.wait().await;
 
                         let result = match search_type {
-                            SearchType::FileHash(_) => {
-                                let result = client.file_info(key).await.recoverable();
+                            SearchType::FileHash(ref hash) => {
+                                let result =
+                                    client.file_info(&hash.to_string()).await.recoverable();
 
                                 match result {
                                     Some(result) => serde_json::to_value(result?)?,
@@ -239,8 +240,8 @@ impl super::Command for Args {
                                     }
                                 }
                             }
-                            SearchType::Url(_) => {
-                                let result = client.url_info(key).await.recoverable();
+                            SearchType::Url(ref url) => {
+                                let result = client.url_info(url).await.recoverable();
 
                                 match result {
                                     Some(result) => serde_json::to_value(result?)?,
@@ -249,7 +250,13 @@ impl super::Command for Args {
                             }
                         };
 
-                        VirustotalResult::extract_info(&result)?
+                        let result = VirustotalResult::extract_info(&result)?;
+
+                        if let Some(ref cache) = cache {
+                            cache.set(key, result)?;
+                        }
+
+                        result
                     };
 
                     pb.inc(1);
@@ -298,7 +305,7 @@ impl Args {
                 }
             } else {
                 eprintln!(
-                    "Error while getting info for {}. Try again later.",
+                    "Missing virustotal info for {}. Try again later.",
                     manifest.name
                 );
             }
