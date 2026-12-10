@@ -39,6 +39,12 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
     fn clear_key(&self, key: Self::DerivedKey) -> Result<()>;
     fn get_timeout(&self) -> Option<Duration>;
 
+    fn has_derived_key(&self, key: Self::DerivedKey) -> Result<bool>;
+
+    fn has_key(&self, key: K) -> Result<bool> {
+        self.has_derived_key(self.derive_key(key))
+    }
+
     fn check_timeout(&self, entry: &CacheEntry<T>) -> bool {
         if let Some(timeout) = self.get_timeout() {
             let now = SystemTime::now();
