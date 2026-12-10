@@ -2,41 +2,41 @@
 members = ["crates/*"]
 
 [package]
-authors = ["Juliette Cordor <me@cordor.dev>"]
+authors     = ["Juliette Cordor <me@cordor.dev>"]
 description = "Stupid Fast Scoop Utils"
-edition = "2024"
-license = "MIT OR Apache-2.0"
-name = "sfsu"
-publish = true
-repository = "https://github.com/winpax/sfsu"
-version = "1.18.3"
+edition     = "2024"
+license     = "MIT OR Apache-2.0"
+name        = "sfsu"
+publish     = true
+repository  = "https://github.com/winpax/sfsu"
+version     = "1.18.3"
 
 [[bench]]
 harness = false
-name = "url_parsing"
+name    = "url_parsing"
 
 [[bench]]
 harness = false
-name = "hashing"
+name    = "hashing"
 
 [[bench]]
 harness = false
-name = "bucket"
+name    = "bucket"
 
 [profile.release]
 codegen-units = 1
-lto = "fat"
+lto           = "fat"
 
 [profile.profiling]
-debug = true
+debug    = true
 inherits = "release"
-strip = "none"
+strip    = "none"
 
 [features]
 # TODO: remove feature flags as they are unused
 beta = []
 contexts = []
-default = ["download", "contexts", "manifest-hashes"]
+default = ["contexts", "download", "manifest-hashes"]
 download = []
 manifest-hashes = [
 	"base64",
@@ -48,9 +48,9 @@ manifest-hashes = [
 	"sxd-document",
 	"sxd-xpath",
 	"tokio-util",
+	"tokio/fs",
 	"url",
 	"urlencoding",
-	"tokio/fs",
 ]
 # Changes that fundamentally change the API are locked behind this feature flag
 v2 = []
@@ -61,6 +61,9 @@ async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git" }
 base64 = { version = "0.23", optional = true }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
+caching = { version = "*", features = [
+	"disk",
+], default-features = false, path = "./crates/caching" }
 cfg-if = "1.0"
 chrono = { version = "0.4", features = [
 	"clock",
@@ -83,7 +86,9 @@ dirs = "7.0"
 dunce = "1.0"
 futures = "0.3"
 git2 = "0.21"
-gix = { version = "0.91", features = ["blocking-http-transport-reqwest-rust-tls"] }
+gix = { version = "0.91", features = [
+	"blocking-http-transport-reqwest-rust-tls",
+] }
 gix-object = "0.67"
 globset = { version = "0.4.22", features = ["simd-accel"] }
 hashbrown = "0.17"
@@ -155,6 +160,7 @@ winreg = "0.56"
 [dev-dependencies]
 anyhow = "1.0"
 criterion = { version = "0.8", features = ["async_tokio", "html_reports"] }
+rand = "0.10.5"
 rayon = "1.10"
 rstest = "0.29"
 tokio = { version = "1.37", features = [
@@ -165,15 +171,15 @@ tokio = { version = "1.37", features = [
 url = "2.5"
 
 [build-dependencies]
-contribs = { version = "*", path = "crates/contribs" }
-dotenv = "0.15"
-git2 = "0.21"
-heck = "0.5"
+contribs    = { version = "*", path = "crates/contribs" }
+dotenv      = "0.15"
+git2        = "0.21"
+heck        = "0.5"
 phf_codegen = "0.14"
-reqwest = { version = "0.13", features = ["blocking", "json"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-shadow-rs = "2.0"
-tokio = { version = "1.37", features = ["full"] }
-toml = "1.2"
-winres = "0.1"
+reqwest     = { version = "0.13", features = ["blocking", "json"] }
+serde       = { version = "1.0", features = ["derive"] }
+serde_json  = "1.0"
+shadow-rs   = "2.0"
+tokio       = { version = "1.37", features = ["full"] }
+toml        = "1.2"
+winres      = "0.1"
