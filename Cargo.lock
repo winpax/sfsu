@@ -4770,6 +4770,7 @@ dependencies = [
  "prodash",
  "quick-xml 0.43.0",
  "quork",
+ "rand 0.10.5",
  "ratatui",
  "rayon",
  "regex",
