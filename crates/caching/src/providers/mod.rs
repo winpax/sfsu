@@ -20,6 +20,8 @@ pub enum Error {
     Posion,
     #[error("Cache does not contain the requested key")]
     MissingKey,
+    #[error("Cache dir is missing a parent")]
+    MissingParent,
 }
 
 impl<T> From<std::sync::PoisonError<T>> for Error {

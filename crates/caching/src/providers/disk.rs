@@ -2,18 +2,23 @@ use std::{
     hash::Hash,
     io::{Read, Write},
     path::{Path, PathBuf},
+    sync::Arc,
     time::Duration,
 };
 
-use crate::providers::CacheProvider;
+use crate::providers::{CacheProvider, Error};
 
 pub type DeriveCachePathFn = fn(name: &str) -> PathBuf;
 
+#[derive(Debug, Clone)]
 pub struct DiskCache<T> {
     timeout: Option<Duration>,
-    cache_path: PathBuf,
+    cache_path: Arc<Path>,
     _phantom: std::marker::PhantomData<T>,
 }
+
+unsafe impl<T> Send for DiskCache<T> {}
+unsafe impl<T> Sync for DiskCache<T> {}
 
 impl<T> DiskCache<T> {
     /// Creates a new DiskCache with the specified timeout and a persistent cache path.
@@ -26,7 +31,7 @@ impl<T> DiskCache<T> {
     pub fn new(timeout: Option<Duration>, name: impl AsRef<Path>) -> Option<Self> {
         Some(DiskCache {
             timeout,
-            cache_path: dirs::cache_dir()?.join(name),
+            cache_path: dirs::cache_dir()?.join(name).into(),
             _phantom: std::marker::PhantomData,
         })
     }
@@ -38,7 +43,7 @@ impl<T> DiskCache<T> {
     pub fn new_temp(timeout: Option<Duration>, name: impl AsRef<Path>) -> Self {
         DiskCache {
             timeout,
-            cache_path: std::env::temp_dir().join(name),
+            cache_path: std::env::temp_dir().join(name).into(),
             _phantom: std::marker::PhantomData,
         }
     }
@@ -46,8 +51,8 @@ impl<T> DiskCache<T> {
     pub fn get_cache_path(&self) -> &Path {
         &self.cache_path
     }
-    pub fn set_cache_path(&mut self, path: PathBuf) {
-        self.cache_path = path;
+    pub fn set_cache_path(&mut self, path: impl AsRef<Path>) {
+        self.cache_path = path.as_ref().into();
     }
     pub fn get_timeout(&self) -> Option<Duration> {
         self.timeout
@@ -93,6 +98,10 @@ where
     }
 
     fn write_bytes(&self, key: PathBuf, bytes: &[u8]) -> super::Result<()> {
+        let parent = key.parent().ok_or(Error::MissingParent)?;
+        if !parent.exists() {
+            std::fs::create_dir_all(parent)?;
+        }
         let mut file = std::fs::File::create(key)?;
         file.write_all(bytes)?;
         Ok(())
