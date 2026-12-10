@@ -1,0 +1,13 @@
+[package]
+edition = "2024"
+name    = "caching"
+version = "0.1.0"
+
+[dependencies]
+dirs      = "7.0"
+postcard  = { version = "1.2", features = ["alloc"], default-features = false }
+serde     = { version = "1.0", default-features = false }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+rstest = "0.29"
