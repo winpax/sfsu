@@ -97,7 +97,7 @@ impl VirustotalResult {
         Ok(VirustotalResult { detected, total })
     }
 
-    fn to_status(&self) -> Status {
+    fn to_status(self) -> Status {
         Status::from_stats(self.detected, self.total)
     }
 }
@@ -243,57 +243,50 @@ impl super::Command for Args {
                 }
             });
 
-        let matches = futures::future::try_join_all(matches).await?;
+        let matches: Vec<(StrippedManifest, Option<(Status, VirustotalResult)>)> =
+            futures::future::try_join_all(matches).await?;
 
-        for (manifest, result) in matches {
-            if let Some((file_status, status_info)) = result {
-                self.handle_output(
-                    manifest,
-                    file_status,
-                    status_info.detected,
-                    status_info.total,
-                )?;
-            } else {
-                eprintln!(
-                    "Error while getting info for {}. Try again later.",
-                    manifest.name
-                );
-            }
-        }
+        self.handle_matches(matches)?;
 
         Ok(())
     }
 }
 
 impl Args {
-    fn handle_output(
+    fn handle_matches(
         &self,
-        manifest: StrippedManifest,
-        file_status: Status,
-        detected: u64,
-        total: u64,
+        matches: Vec<(StrippedManifest, Option<(Status, VirustotalResult)>)>,
     ) -> std::fmt::Result {
-        if let Some(filter) = self.filter
-            && file_status <= filter
-        {
-            return Ok(());
-        }
+        for (manifest, result) in matches {
+            if let Some((file_status, status_info)) = result {
+                let this = &self;
+                let detected = status_info.detected;
+                let total = status_info.total;
+                if let Some(filter) = this.filter
+                    && file_status <= filter
+                {
+                    return Ok(());
+                }
+                let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name);
+                if let SearchType::FileHash(hash) = manifest.search_type {
+                    use std::fmt::Write;
 
-        let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name);
-
-        if let SearchType::FileHash(hash) = manifest.search_type {
-            use std::fmt::Write;
-
-            write!(
-                info,
-                ". See more at https://www.virustotal.com/gui/url/{hash}"
-            )?;
-        }
-
-        match file_status {
-            Status::Malicious => eprintln_red!("{info}"),
-            Status::Suspicious => eprintln_yellow!("{info}"),
-            Status::Undetected => eprintln_green!("{info}"),
+                    write!(
+                        info,
+                        ". See more at https://www.virustotal.com/gui/url/{hash}"
+                    )?;
+                }
+                match file_status {
+                    Status::Malicious => eprintln_red!("{info}"),
+                    Status::Suspicious => eprintln_yellow!("{info}"),
+                    Status::Undetected => eprintln_green!("{info}"),
+                }
+            } else {
+                eprintln!(
+                    "Error while getting info for {}. Try again later.",
+                    manifest.name
+                );
+            }
         }
 
         Ok(())
