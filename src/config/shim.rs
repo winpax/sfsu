@@ -6,16 +6,24 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::branch::{BranchConfigMockable, ScoopBranch};
 
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 /// Scoop shim builds
 pub enum ScoopShim {
     #[default]
     /// Use the kiennq shim
     Kiennq,
-    /// Use the scoopcs shim
-    Scoopcs,
     /// Use the 71 shim
     SeventyOne,
+    /// Use the scoop cs shim
+    ScoopCs,
+    /// Use the scoop cpp shim
+    ScoopCpp,
+    /// Use the scoop rs shim
+    ScoopRs,
+    /// Use the scoop zig shim
+    ScoopZig,
+    /// Use a custom shim
+    Other(String),
 }
 
 impl Serialize for ScoopShim {
@@ -23,15 +31,22 @@ impl Serialize for ScoopShim {
     where
         S: serde::Serializer,
     {
-        let mut shim_name: Cow<'_, str> = Cow::from(match self {
-            ScoopShim::Kiennq => "kiennq",
-            ScoopShim::Scoopcs => "scoopcs",
-            ScoopShim::SeventyOne => "71",
-        });
-
         let branch = BranchConfigMockable::load_branch().unwrap_or_default();
 
-        if branch == ScoopBranch::Develop {
+        let mut shim_name: Cow<'_, str> = Cow::from(match self {
+            ScoopShim::Kiennq => "kiennq",
+            ScoopShim::ScoopCs => "scoopcs",
+            ScoopShim::SeventyOne => "71",
+            ScoopShim::ScoopCpp => "cpp",
+            ScoopShim::ScoopRs => "rs",
+            ScoopShim::ScoopZig => "zig",
+            ScoopShim::Other(x) => x.as_str(),
+        });
+
+        if branch == ScoopBranch::Develop
+            // ignore the "other" variant, as it is a custom shim and should not be prefixed
+            && !matches!(self, ScoopShim::Other(_))
+        {
             shim_name.to_mut().insert_str(0, "scoop-shim-");
         }
 
@@ -48,11 +63,14 @@ impl<'de> Deserialize<'de> for ScoopShim {
 
         match s.trim_start_matches("scoop-shim-").to_lowercase().as_str() {
             "kiennq" => Ok(ScoopShim::Kiennq),
-            "scoopcs" => Ok(ScoopShim::Scoopcs),
             "71" => Ok(ScoopShim::SeventyOne),
+            "scoopcs" | "cs" => Ok(ScoopShim::ScoopCs),
+            "cpp" => Ok(ScoopShim::ScoopCpp),
+            "rs" => Ok(ScoopShim::ScoopRs),
+            "zig" => Ok(ScoopShim::ScoopZig),
             variant => Err(serde::de::Error::unknown_variant(
                 variant,
-                &["kiennq", "scoopcs", "71"],
+                &["kiennq", "scoopcs", "71", "cs", "cpp", "rs", "zig"],
             )),
         }
     }
@@ -79,7 +97,7 @@ mod tests {
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"kiennq\"");
 
-        let shim = ScoopShim::Scoopcs;
+        let shim = ScoopShim::ScoopCs;
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoopcs\"");
 
@@ -105,7 +123,7 @@ mod tests {
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoop-shim-kiennq\"");
 
-        let shim = ScoopShim::Scoopcs;
+        let shim = ScoopShim::ScoopCs;
         let serialized = serde_json::to_string(&shim).unwrap();
         assert_eq!(serialized, "\"scoop-shim-scoopcs\"");
 

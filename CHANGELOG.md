@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release issues with build uploads
 - Weird code borrowed from other display implementations used for VTable header lengths.
+- Full support for any shim config package
 
 ### Changed
 
