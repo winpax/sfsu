@@ -55,6 +55,10 @@ impl<K: Hash + Eq, T: for<'de> serde::Deserialize<'de> + serde::Serialize> Cache
     fn get_timeout(&self) -> Option<Duration> {
         self.timeout
     }
+
+    fn has_derived_key(&self, key: Self::DerivedKey) -> super::Result<bool> {
+        Ok(self.cache.lock()?.contains_key(&key))
+    }
 }
 
 #[cfg(test)]
