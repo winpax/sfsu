@@ -237,7 +237,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For older version's changelogs, see the [releases](https://github.com/winpax/sfsu/releases) page.
 
-[Unreleased]: https://github.com/winpax/sfsu/compare/v0.118.4...HEAD
+<<<<<<< HEAD
+[Unreleased]: https://github.com/winpax/sfsu/compare/v0.119.0...HEAD
+[0.119.0]: https://github.com/winpax/sfsu/releases/tag/v0.119.0
 [0.118.4]: https://github.com/winpax/sfsu/releases/tag/v0.118.4
 [1.18.3]: https://github.com/winpax/sfsu/releases/tag/v1.18.3
 [1.18.2]: https://github.com/winpax/sfsu/releases/tag/v1.18.2
