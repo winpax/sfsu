@@ -92,7 +92,7 @@ where
         prefix.join(hash_string)
     }
 
-    fn write_bytes(&mut self, key: PathBuf, bytes: &[u8]) -> super::Result<()> {
+    fn write_bytes(&self, key: PathBuf, bytes: &[u8]) -> super::Result<()> {
         let mut file = std::fs::File::create(key)?;
         file.write_all(bytes)?;
         Ok(())
@@ -105,7 +105,7 @@ where
         Ok(buf)
     }
 
-    fn clear_key(&mut self, key: PathBuf) -> super::Result<()> {
+    fn clear_key(&self, key: PathBuf) -> super::Result<()> {
         std::fs::remove_file(key)?;
         Ok(())
     }

@@ -11,3 +11,4 @@ thiserror = "2.0"
 
 [dev-dependencies]
 rstest = "0.29"
+serde  = { version = "1.0", features = ["derive"] }
