@@ -5,7 +5,9 @@ use std::{
 
 use crate::entry::CacheEntry;
 
+#[cfg(feature = "disk")]
 pub mod disk;
+#[cfg(feature = "memory")]
 pub mod memory;
 
 #[derive(Debug, thiserror::Error)]
