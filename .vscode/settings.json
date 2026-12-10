@@ -3,5 +3,6 @@
   "rust-analyzer.cargo.features": [
     "sfsu/beta",
     "quork/all"
-  ]
+  ],
+  "cortex-debug.variableUseNaturalFormat": false
 }

@@ -33,7 +33,7 @@ impl<T> From<std::sync::PoisonError<T>> for Error {
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, K: Hash> {
-    type DerivedKey;
+    type DerivedKey: Clone;
 
     fn derive_key(&self, key: K) -> Self::DerivedKey;
     fn write_bytes(&self, key: Self::DerivedKey, bytes: &[u8]) -> Result<()>;
@@ -62,16 +62,31 @@ pub trait CacheProvider<T: for<'de> serde::Deserialize<'de> + serde::Serialize, 
 
     fn get(&self, key: K) -> Result<T> {
         let key = self.derive_key(key);
-        let bytes = self.read_bytes(key)?;
 
-        let x = postcard::from_bytes(bytes.as_ref())?;
+        if !self.has_derived_key(key.clone())? {
+            return Err(Error::MissingKey);
+        }
 
-        Ok(x)
+        let bytes = self.read_bytes(key.clone())?;
+
+        let entry: CacheEntry<T> = postcard::from_bytes(bytes.as_ref())?;
+
+        if self.check_timeout(&entry) {
+            Ok(entry.value)
+        } else {
+            self.clear_key(key)?;
+            Err(Error::MissingKey)
+        }
     }
 
     fn set(&self, key: K, value: T) -> Result<()> {
         let key = self.derive_key(key);
-        let buf = postcard::to_allocvec(&value)?;
+
+        let entry = CacheEntry {
+            saved: SystemTime::now(),
+            value,
+        };
+        let buf = postcard::to_allocvec(&entry)?;
 
         self.write_bytes(key, buf.as_ref())
     }
