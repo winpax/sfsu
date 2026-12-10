@@ -102,6 +102,7 @@ impl VirustotalResult {
     }
 }
 
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, Parser)]
 /// Scan a file with `VirusTotal`
 pub struct Args {
@@ -132,6 +133,9 @@ pub struct Args {
 
     #[clap(from_global)]
     json: bool,
+
+    #[clap(short = 'C', long = "no_cache", help = "Avoid using cached results from virustotal", action = clap::ArgAction::SetFalse)]
+    cache: bool,
 }
 
 impl super::Command for Args {
@@ -174,8 +178,13 @@ impl super::Command for Args {
             .with_style(style(Some(ProgressOptions::PosLen), None));
 
         let rate_limiter = RateLimiter::new(4, Duration::from_secs(5));
-        let cache = DiskCache::<VirustotalResult>::new(None, "virustotal_cache")
-            .context("Missing cache directory")?;
+
+        let cache = (self.cache)
+            .then(|| {
+                DiskCache::<VirustotalResult>::new(None, "virustotal_cache")
+                    .context("Missing cache directory")
+            })
+            .transpose()?;
 
         let matches = manifests
             .into_iter()
@@ -206,9 +215,15 @@ impl super::Command for Args {
                         SearchType::FileHash(ref hash) => &hash.to_string(),
                         SearchType::Url(ref url) => url,
                     };
-                    let cache_match = cache.has_key(key)?;
+                    let cache_match = if let Some(ref cache) = cache {
+                        cache.has_key(key)?
+                    } else {
+                        false
+                    };
 
-                    let status_info = if cache_match {
+                    let status_info = if let Some(ref cache) = cache
+                        && cache_match
+                    {
                         cache.get(key)?
                     } else {
                         rate_limiter.wait().await;
