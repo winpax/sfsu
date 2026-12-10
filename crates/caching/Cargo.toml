@@ -7,7 +7,7 @@ version = "0.1.0"
 dirs      = "7.0"
 postcard  = { version = "1.2", features = ["alloc"], default-features = false }
 serde     = { version = "1.0", default-features = false }
-thiserror = "2.0.21"
+thiserror = "2.0"
 
 [dev-dependencies]
 rstest = "0.29"
