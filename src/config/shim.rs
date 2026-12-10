@@ -38,7 +38,7 @@ impl Serialize for ScoopShim {
             ScoopShim::ScoopCs => "scoopcs",
             ScoopShim::SeventyOne => "71",
             ScoopShim::ScoopCpp => "cpp",
-            ScoopShim::ScoopRs => "rs",
+            ScoopShim::ScoopRs => "rust",
             ScoopShim::ScoopZig => "zig",
             ScoopShim::Other(x) => x.as_str(),
         });
