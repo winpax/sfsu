@@ -2,34 +2,15 @@
 members = ["crates/*"]
 
 [package]
-
-<<<<<<< HEAD
-edition     = "2024"
-||||||| parent of 14ebad69 (added caching dependency to cargo.toml)
-
-=======
-
->>>>>>> 14ebad69 (added caching dependency to cargo.toml)
-
 authors     = ["Juliette Cordor <me@cordor.dev>"]
 description = "Stupid Fast Scoop Utils"
 edition     = "2024"
-edition     = "2024"
-license     = "MIT OR Apache-2.0"
-license     = "MIT OR Apache-2.0"
 license     = "MIT OR Apache-2.0"
 name        = "sfsu"
-name        = "sfsu"
-name        = "sfsu"
 publish     = true
-publish     = true
-publish     = true
-repository  = "https://github.com/winpax/sfsu"
-repository  = "https://github.com/winpax/sfsu"
 repository  = "https://github.com/winpax/sfsu"
 version     = "1.18.4"
-version     = "1.18.3"
-version     = "1.18.3"
+
 [[bench]]
 harness = false
 name    = "url_parsing"
@@ -196,55 +177,19 @@ tokio = { version = "1.37", features = [
 url = "2.5"
 
 [build-dependencies]
-<<<<<<< HEAD
 contribs = { version = "*", path = "crates/contribs" }
-
-||||||| parent of 14ebad69 (added caching dependency to cargo.toml)
-
-=======
-
->>>>>>> 14ebad69 (added caching dependency to cargo.toml)
-
-<<<<<<< HEAD
+dotenv = "0.15"
+git2 = "0.22"
+heck = "0.5"
+phf_codegen = "0.14"
 reqwest = { version = "0.13", default-features = false, features = [
 	"blocking",
 	"json",
 	"native-tls",
 ] }
-||||||| parent of 14ebad69 (added caching dependency to cargo.toml)
-
-=======
-
->>>>>>> 14ebad69 (added caching dependency to cargo.toml)
-contribs    = { version = "*", path = "crates/contribs" }
-contribs    = { version = "*", path = "crates/contribs" }
-dotenv      = "0.15"
-dotenv      = "0.15"
-dotenv      = "0.15"
-git2        = "0.22"
-git2        = "0.21"
-git2        = "0.21"
-heck        = "0.5"
-heck        = "0.5"
-heck        = "0.5"
-phf_codegen = "0.14"
-reqwest     = { version = "0.13", features = ["blocking", "json"] }
-reqwest     = { version = "0.13", features = ["blocking", "json"] }
-serde       = { version = "1.0", features = ["derive"] }
-serde       = { version = "1.0", features = ["derive"] }
-serde       = { version = "1.0", features = ["derive"] }
-serde_json  = "1.0"
-serde_json  = "1.0"
-serde_json  = "1.0"
-shadow-rs   = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
-shadow-rs   = "2.0"
-shadow-rs   = "2.0"
-tokio       = { version = "1.37", features = ["full"] }
-tokio       = { version = "1.37", features = ["full"] }
-tokio       = { version = "1.37", features = ["full"] }
-toml        = "1.2"
-toml        = "1.2"
-toml        = "1.2"
-winres      = "0.1"
-winres      = "0.1"
-winres      = "0.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+shadow-rs = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
+tokio = { version = "1.37", features = ["full"] }
+toml = "1.2"
+winres = "0.1"
