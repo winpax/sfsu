@@ -66,12 +66,9 @@ impl<'de> Deserialize<'de> for ScoopShim {
             "71" => Ok(ScoopShim::SeventyOne),
             "scoopcs" | "cs" => Ok(ScoopShim::ScoopCs),
             "cpp" => Ok(ScoopShim::ScoopCpp),
-            "rs" => Ok(ScoopShim::ScoopRs),
+            "rust" => Ok(ScoopShim::ScoopRs),
             "zig" => Ok(ScoopShim::ScoopZig),
-            variant => Err(serde::de::Error::unknown_variant(
-                variant,
-                &["kiennq", "scoopcs", "71", "cs", "cpp", "rs", "zig"],
-            )),
+            variant => Ok(ScoopShim::Other(variant.to_string())),
         }
     }
 }
