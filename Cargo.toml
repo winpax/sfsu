@@ -82,7 +82,7 @@ digest = { version = "0.11", optional = true }
 dirs = "7.0"
 dunce = "1.0"
 futures = "0.3"
-git2 = "0.21"
+git2 = "0.22"
 gix = { version = "0.91", features = ["blocking-http-transport-reqwest-rust-tls"] }
 gix-object = "0.67"
 globset = { version = "0.4.22", features = ["simd-accel"] }
@@ -167,7 +167,7 @@ url = "2.5"
 [build-dependencies]
 contribs = { version = "*", path = "crates/contribs" }
 dotenv = "0.15"
-git2 = "0.21"
+git2 = "0.22"
 heck = "0.5"
 phf_codegen = "0.14"
 reqwest = { version = "0.13", features = ["blocking", "json"] }
