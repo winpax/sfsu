@@ -2,41 +2,41 @@
 members = ["crates/*"]
 
 [package]
-authors = ["Juliette Cordor <me@cordor.dev>"]
+authors     = ["Juliette Cordor <me@cordor.dev>"]
 description = "Stupid Fast Scoop Utils"
-edition = "2024"
-license = "MIT OR Apache-2.0"
-name = "sfsu"
-publish = true
-repository = "https://github.com/winpax/sfsu"
-version = "1.18.3"
+edition     = "2024"
+license     = "MIT OR Apache-2.0"
+name        = "sfsu"
+publish     = true
+repository  = "https://github.com/winpax/sfsu"
+version     = "1.18.3"
 
 [[bench]]
 harness = false
-name = "url_parsing"
+name    = "url_parsing"
 
 [[bench]]
 harness = false
-name = "hashing"
+name    = "hashing"
 
 [[bench]]
 harness = false
-name = "bucket"
+name    = "bucket"
 
 [profile.release]
 codegen-units = 1
-lto = "fat"
+lto           = "fat"
 
 [profile.profiling]
-debug = true
+debug    = true
 inherits = "release"
-strip = "none"
+strip    = "none"
 
 [features]
 # TODO: remove feature flags as they are unused
 beta = []
 contexts = []
-default = ["download", "contexts", "manifest-hashes"]
+default = ["contexts", "download", "manifest-hashes"]
 download = []
 manifest-hashes = [
 	"base64",
@@ -48,9 +48,9 @@ manifest-hashes = [
 	"sxd-document",
 	"sxd-xpath",
 	"tokio-util",
+	"tokio/fs",
 	"url",
 	"urlencoding",
-	"tokio/fs",
 ]
 # Changes that fundamentally change the API are locked behind this feature flag
 v2 = []
@@ -82,19 +82,21 @@ digest = { version = "0.11", optional = true }
 dirs = "7.0"
 dunce = "1.0"
 futures = "0.3"
-git2 = "0.21"
-gix = { version = "0.91", features = ["blocking-http-transport-reqwest-rust-tls"] }
+git2 = "0.22"
+gix = { version = "0.91", features = [
+	"blocking-http-transport-reqwest-rust-tls",
+] }
 gix-object = "0.67"
 globset = { version = "0.4.22", features = ["simd-accel"] }
 hashbrown = "0.17"
 human-panic = "2.0"
-indexmap = { version = "2.14", features = ["rayon"] }
+indexmap = { version = "2.15", features = ["rayon"] }
 indicatif = { version = "0.18", features = [
 	"improved_unicode",
 	"rayon",
 	"tokio",
 ] }
-itertools = "0.15"
+itertools = "0.16"
 log = { version = "0.4", features = ["std"] }
 md-5 = "0.11"
 mockall = { version = "0.15", features = ["nightly"] }
@@ -106,7 +108,7 @@ prodash = { version = "31", features = [
 	"render-line",
 	"render-line-crossterm",
 ] }
-quick-xml = { version = "0.42", optional = true, features = ["serialize"] }
+quick-xml = { version = "0.43", optional = true, features = ["serialize"] }
 quork = { version = "0.9", path = "./crates/quork", default-features = false, features = [
 	"macros",
 	"root",
@@ -129,7 +131,7 @@ serde_json_path = { version = "0.7", optional = true }
 serde_with = "3.25"
 sha1 = { version = "0.11", optional = true }
 sha2 = { version = "0.11", optional = true }
-shadow-rs = "2.0"
+shadow-rs = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
 strum = { version = "0.28", features = ["derive"] }
 sxd-document = { version = "0.3", optional = true }
 sxd-xpath = { version = "0.4", optional = true }
@@ -139,7 +141,7 @@ syntect = { version = "5.3", default-features = false, features = [
 ] }
 themes = { version = "*", path = "crates/themes" }
 thiserror = "2.0"
-tokio = { version = "1.54", features = ["full"] }
+tokio = { version = "1.55", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"], optional = true }
 url = { version = "2.5", features = ["serde"], optional = true }
 urlencoding = { version = "2.1", optional = true }
@@ -165,15 +167,15 @@ tokio = { version = "1.37", features = [
 url = "2.5"
 
 [build-dependencies]
-contribs = { version = "*", path = "crates/contribs" }
-dotenv = "0.15"
-git2 = "0.21"
-heck = "0.5"
+contribs    = { version = "*", path = "crates/contribs" }
+dotenv      = "0.15"
+git2        = "0.22"
+heck        = "0.5"
 phf_codegen = "0.14"
-reqwest = { version = "0.13", features = ["blocking", "json"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-shadow-rs = "2.0"
-tokio = { version = "1.37", features = ["full"] }
-toml = "1.2"
-winres = "0.1"
+reqwest     = { version = "0.13", features = ["blocking", "json"] }
+serde       = { version = "1.0", features = ["derive"] }
+serde_json  = "1.0"
+shadow-rs   = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
+tokio       = { version = "1.37", features = ["full"] }
+toml        = "1.2"
+winres      = "0.1"
