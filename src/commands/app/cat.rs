@@ -8,13 +8,20 @@ use syntect::{
     util::{LinesWithEndings, as_24_bit_terminal_escaped},
 };
 
-use crate::{COLOR_ENABLED, abandon};
+use crate::{COLOR_ENABLED, abandon, output::theme};
 
 #[derive(Debug, Clone, Parser)]
 /// Show content of specified manifest
 pub struct Args {
     #[clap(help = "The manifest to display")]
     package: package::Reference,
+
+    #[clap(
+        long,
+        help = "Syntax theme to use (e.g. 'Catppuccin Latte', 'Catppuccin Mocha'). Auto-detected from terminal background when omitted.",
+        env = "SFSU_THEME"
+    )]
+    theme: Option<String>,
 }
 
 impl super::Command for Args {
@@ -38,7 +45,14 @@ impl super::Command for Args {
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
             let ts = themes::load_themes()?;
-            let theme = ts.themes.get("Catppuccin Mocha").unwrap();
+            let theme_name = self
+                .theme
+                .as_deref()
+                .unwrap_or_else(|| theme::default_theme_name());
+            let theme = ts
+                .themes
+                .get(theme_name)
+                .ok_or_else(|| anyhow::anyhow!("Theme '{theme_name}' not found. Available: {:?}", ts.themes.keys().collect::<Vec<_>>()))?;
 
             let ps = themes::load_syntaxes()?;
             let syntax = ps.find_syntax_by_extension("json").unwrap();

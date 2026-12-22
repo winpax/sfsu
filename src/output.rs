@@ -8,6 +8,7 @@ pub mod colours;
 pub mod consts;
 pub mod sectioned;
 pub mod structured;
+pub mod theme;
 pub mod truncate;
 
 /// Opinionated whitespace for formatting

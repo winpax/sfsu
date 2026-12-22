@@ -10,7 +10,7 @@ fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>>
         ThemeSet::load_from_folder("assets/themes").expect("failed to load theme set");
 
     for key in theme_set.themes.keys().cloned().collect::<Vec<_>>() {
-        if key != "Catppuccin Mocha" {
+        if !key.starts_with("Catppuccin") {
             println!("Removing theme: {}", key);
             theme_set.themes.remove(&key);
         }
