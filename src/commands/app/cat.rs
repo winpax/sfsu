@@ -15,6 +15,40 @@ use crate::{COLOR_ENABLED, abandon};
 pub struct Args {
     #[clap(help = "The manifest to display")]
     package: package::Reference,
+
+    #[command(flatten)]
+    theme: Theme,
+}
+
+#[derive(Debug, Copy, Clone, Parser)]
+#[group(required = false, multiple = false)]
+pub struct Theme {
+    #[arg(long, short = 'L')]
+    light: bool,
+
+    #[arg(long, short = 'D')]
+    dark: bool,
+}
+
+impl Theme {
+    pub fn is_light(self) -> bool {
+        use std::time::Duration;
+
+        if self.light {
+            return true;
+        }
+        if self.dark {
+            return false;
+        }
+
+        let timeout = Duration::from_millis(100);
+        let theme = termbg::theme(timeout).unwrap_or(termbg::Theme::Dark);
+
+        match theme {
+            termbg::Theme::Light => true,
+            termbg::Theme::Dark => false,
+        }
+    }
 }
 
 impl super::Command for Args {
@@ -38,7 +72,11 @@ impl super::Command for Args {
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
             let theme_data = themes::Sets::load()?;
-            let theme = theme_data.get_dark_theme();
+            let theme = if self.theme.is_light() {
+                theme_data.get_light_theme()
+            } else {
+                theme_data.get_dark_theme()
+            };
 
             let syntax = theme_data.get_json();
 
