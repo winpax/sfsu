@@ -5,12 +5,14 @@ use syntect::{
     highlighting::ThemeSet,
 };
 
+const INCLUDED_THEMES: &[&str] = &["Catppuccin Mocha", "Catppuccin Latte"];
+
 fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>> {
     let mut theme_set =
         ThemeSet::load_from_folder("assets/themes").expect("failed to load theme set");
 
     for key in theme_set.themes.keys().cloned().collect::<Vec<_>>() {
-        if key != "Catppuccin Mocha" {
+        if !INCLUDED_THEMES.contains(&key.as_str()) {
             println!("Removing theme: {}", key);
             theme_set.themes.remove(&key);
         }
