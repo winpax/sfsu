@@ -37,16 +37,17 @@ impl super::Command for Args {
         };
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
-            let ts = themes::load_themes()?;
-            let theme = ts.themes.get("Catppuccin Mocha").unwrap();
+            let theme_data = themes::Sets::load()?;
+            let theme = theme_data.get_dark_theme();
 
-            let ps = themes::load_syntaxes()?;
-            let syntax = ps.find_syntax_by_extension("json").unwrap();
+            let syntax = theme_data.get_json();
 
             let mut highlighter = HighlightLines::new(syntax, theme);
 
             for line in LinesWithEndings::from(&manifest_content) {
-                let ranges: Vec<(Style, &str)> = highlighter.highlight_line(line, &ps).unwrap();
+                let ranges: Vec<(Style, &str)> = highlighter
+                    .highlight_line(line, &theme_data.syntax)
+                    .unwrap();
                 print!("{}", as_24_bit_terminal_escaped(&ranges[..], false));
             }
 
