@@ -55,14 +55,11 @@ impl Shell {
                 hooks.iter().map(|hook| hook.hook()).join(" ")
             )?;
 
-            if std::env::var_os("SCOOP").is_some() {
-                writeln!(writer, r#"set "REAL_SCOOP=%SCOOP%\scoop\shims\scoop.cmd""#)
+            let real_scoop = if std::env::var_os("SCOOP").is_some() {
+                r#"set "REAL_SCOOP=%SCOOP%\scoop\shims\scoop.cmd""#
             } else {
-                writeln!(
-                    writer,
-                    r#"set "REAL_SCOOP=%USERPROFILE%\scoop\shims\scoop.cmd""#
-                )
-            }?;
+                r#"set "REAL_SCOOP=%USERPROFILE%\scoop\shims\scoop.cmd""#
+            };
 
             writeln!(writer, r#"if "%~1"=="" goto :use_scoop"#)?;
 
@@ -72,9 +69,7 @@ impl Shell {
                     if /i \"%~1\"==\"%%S\" goto :use_sfsu\n\
                 )\n\
                 :use_scoop\n\
-                call \"\n\
-                    % REAL_SCOOP\n\
-                    % \" %*\n\
+                {real_scoop} %*\n\
                 exit /b %ERRORLEVEL%\n\
                 :use_sfsu\n\
                 sfsu %*\n\
