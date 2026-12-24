@@ -63,6 +63,8 @@ impl Shell {
                 :use_sfsu\n\
                 sfsu %*\n\
                 exit /b %ERRORLEVEL%\n\
+                :: To include this hook, save the above code to a file called `scoop.cmd`,
+                :: and add that file to path ABOVE the Scoop shim directory
                 ",
                 hook_commands = hooks.iter().map(|hook| hook.hook()).join(" "),
                 real_scoop = if std::env::var_os("SCOOP").is_some() {
