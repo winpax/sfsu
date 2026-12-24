@@ -68,16 +68,16 @@ impl Shell {
 
             writeln!(
                 writer,
-                "for %%S in (%PASSTHROUGH%) do (\n\
-                    if /i \"%~1\"==\"%%S\" goto :use_scoop\n\
+                "for %%S in (%HOOK_COMMANDS%) do (\n\
+                    if /i \"%~1\"==\"%%S\" goto :use_sfsu\n\
                 )\n\
-                :use_sfsu\n\
-                sfsu %*\n\
-                exit /b %ERRORLEVEL%\n\
                 :use_scoop\n\
                 call \"\n\
                     % REAL_SCOOP\n\
                     % \" %*\n\
+                exit /b %ERRORLEVEL%\n\
+                :use_sfsu\n\
+                sfsu %*\n\
                 exit /b %ERRORLEVEL%\n\
                 "
             )?;
