@@ -49,23 +49,12 @@ impl Shell {
                 "@echo off\n\
                 setlocal"
             )?;
-            writeln!(
-                writer,
-                r#"set "HOOK_COMMANDS={}""#,
-                hooks.iter().map(|hook| hook.hook()).join(" ")
-            )?;
-
-            let real_scoop = if std::env::var_os("SCOOP").is_some() {
-                r#"set "REAL_SCOOP=%SCOOP%\scoop\shims\scoop.cmd""#
-            } else {
-                r#"set "REAL_SCOOP=%USERPROFILE%\scoop\shims\scoop.cmd""#
-            };
 
             writeln!(writer, r#"if "%~1"=="" goto :use_scoop"#)?;
 
             writeln!(
                 writer,
-                "for %%S in (%HOOK_COMMANDS%) do (\n\
+                "for %%S in ({hook_commands}) do (\n\
                     if /i \"%~1\"==\"%%S\" goto :use_sfsu\n\
                 )\n\
                 :use_scoop\n\
@@ -74,7 +63,13 @@ impl Shell {
                 :use_sfsu\n\
                 sfsu %*\n\
                 exit /b %ERRORLEVEL%\n\
-                "
+                ",
+                hook_commands = hooks.iter().map(|hook| hook.hook()).join(" "),
+                real_scoop = if std::env::var_os("SCOOP").is_some() {
+                    r#"set "REAL_SCOOP=%SCOOP%\scoop\shims\scoop.cmd""#
+                } else {
+                    r#"set "REAL_SCOOP=%USERPROFILE%\scoop\shims\scoop.cmd""#
+                }
             )?;
         } else {
             self.hook_prefix(writer)?;
