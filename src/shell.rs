@@ -66,9 +66,9 @@ impl Shell {
                 ",
                 hook_commands = hooks.iter().map(|hook| hook.hook()).join(" "),
                 real_scoop = if std::env::var_os("SCOOP").is_some() {
-                    r#"set "REAL_SCOOP=%SCOOP%\scoop\shims\scoop.cmd""#
+                    r"%SCOOP%\scoop\shims\scoop.cmd"
                 } else {
-                    r#"set "REAL_SCOOP=%USERPROFILE%\scoop\shims\scoop.cmd""#
+                    r"%USERPROFILE%\scoop\shims\scoop.cmd"
                 }
             )?;
         } else {
