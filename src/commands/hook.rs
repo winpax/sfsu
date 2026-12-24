@@ -20,7 +20,6 @@ pub struct Args {
 impl super::Command for Args {
     fn runner_sync(self, _: &impl ScoopContext) -> Result<(), anyhow::Error> {
         let shell = self.shell;
-        let shell_config = shell.config();
         let enabled_hooks: Vec<CommandsHooks> = {
             // Explicit binding here fixes type inference, as we explicitly cast it to a slice
             let enabled_hooks: &[CommandsHooks] = if self.enabled.is_empty() {
@@ -36,9 +35,7 @@ impl super::Command for Args {
         .copied()
         .collect();
 
-        let mut output = String::new();
-        shell.write_hooks(&mut output, &enabled_hooks)?;
-        print!("{output}");
+        shell.write_hooks(&mut std::io::stdout(), &enabled_hooks)?;
 
         Ok(())
     }
