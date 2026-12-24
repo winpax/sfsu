@@ -139,6 +139,7 @@ syntect = { version = "5.3", default-features = false, features = [
 	"parsing",
 	"regex-fancy",
 ] }
+termbg = "0.6.2"
 themes = { version = "*", path = "crates/themes" }
 thiserror = "2.0"
 tokio = { version = "1.55", features = ["full"] }
