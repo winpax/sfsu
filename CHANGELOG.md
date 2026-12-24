@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Added light theme to `sfsu cat` (Catppuccin Latte)
+- Compile against native Windows tls
 
 ## [1.18.3]
 
