@@ -1,5 +1,7 @@
 //! Shell related utilities
 
+use std::io::{Result, Write};
+
 use itertools::Itertools;
 use strum::Display;
 
@@ -40,11 +42,7 @@ impl Shell {
         ShellConfig::new(self)
     }
 
-    pub fn write_hooks(
-        self,
-        writer: &mut impl std::fmt::Write,
-        hooks: &[CommandHooks],
-    ) -> std::fmt::Result {
+    pub fn write_hooks(self, writer: &mut impl Write, hooks: &[CommandHooks]) -> Result<()> {
         if self == Shell::Cmd {
             writeln!(
                 writer,
@@ -96,7 +94,7 @@ impl Shell {
         Ok(())
     }
 
-    pub fn hook_prefix(self, writer: &mut impl std::fmt::Write) -> std::fmt::Result {
+    pub fn hook_prefix(self, writer: &mut impl Write) -> Result<()> {
         match self {
             Shell::Powershell => write!(writer, "function scoop {{ switch ($args[0]) {{ "),
             Shell::Bash | Shell::Zsh => writeln!(
@@ -109,7 +107,7 @@ impl Shell {
         }
     }
 
-    pub fn hook_suffix(self, writer: &mut impl std::fmt::Write) -> std::fmt::Result {
+    pub fn hook_suffix(self, writer: &mut impl Write) -> Result<()> {
         let shell_config = self.config();
         match self {
             Shell::Powershell => writeln!(writer, "default {{ scoop.ps1 @args }} }} }}"),
@@ -131,11 +129,7 @@ impl Shell {
         }
     }
 
-    pub fn write_hook(
-        self,
-        writer: &mut impl std::fmt::Write,
-        command: CommandHooks,
-    ) -> std::fmt::Result {
+    pub fn write_hook(self, writer: &mut impl Write, command: CommandHooks) -> Result<()> {
         match self {
             Shell::Powershell => write!(
                 writer,
