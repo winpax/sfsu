@@ -4683,7 +4683,7 @@ dependencies = [
 
 [[package]]
 name = "sfsu"
-version = "1.18.3"
+version = "1.18.4"
 dependencies = [
  "anyhow",
  "async_vt3",
