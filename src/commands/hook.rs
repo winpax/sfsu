@@ -36,6 +36,10 @@ impl super::Command for Args {
         .copied()
         .collect();
 
+        let mut output = String::new();
+        shell.write_hooks(&mut output, &enabled_hooks)?;
+        print!("{output}");
+
         Ok(())
     }
 }
