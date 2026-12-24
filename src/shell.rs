@@ -20,7 +20,7 @@ pub enum Shell {
 
 impl clap::ValueEnum for Shell {
     fn value_variants<'a>() -> &'a [Self] {
-        &[Self::Powershell, Self::Bash, Self::Zsh, Self::Nu]
+        &[Self::Powershell, Self::Bash, Self::Zsh, Self::Nu, Self::Cmd]
     }
     fn to_possible_value<'a>(&self) -> Option<clap::builder::PossibleValue> {
         match self {
