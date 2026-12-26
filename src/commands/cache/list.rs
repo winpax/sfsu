@@ -1,4 +1,4 @@
-use crate::{contexts::ScoopContext, matching::PatternMatcher};
+use crate::{contexts::ScoopContext, matching::Matcher};
 use clap::Parser;
 use itertools::Itertools;
 
@@ -14,7 +14,7 @@ use super::CacheEntry;
 /// List cache entries
 pub struct Args {
     #[clap(from_global)]
-    pub(super) apps: Vec<PatternMatcher>,
+    pub(super) apps: Vec<Matcher>,
 
     #[clap(from_global)]
     pub(super) json: bool,

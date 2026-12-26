@@ -17,7 +17,7 @@ pub(crate) mod known {
 use crate::{
     contexts::ScoopContext,
     git::{self, Repo},
-    matching::PatternMatcher,
+    matching::Matcher,
     packages::{self, CreateManifest, InstallManifest, Manifest, SearchMode},
 };
 
@@ -48,7 +48,7 @@ pub enum Error {
 /// Bucket result type
 pub type Result<T> = std::result::Result<T, Error>;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 /// A bucket
 pub struct Bucket {
     bucket_path: PathBuf,
@@ -85,9 +85,9 @@ impl Bucket {
     pub fn one_or_all(
         ctx: &impl ScoopContext,
         name: Option<impl AsRef<Path>>,
-    ) -> Result<Vec<Self>> {
+    ) -> Result<Box<[Self]>> {
         match name {
-            Some(name) => Ok(vec![Bucket::from_name(ctx, name)?]),
+            Some(name) => Ok(Box::new([Bucket::from_name(ctx, name)?])),
             _ => Bucket::list_all(ctx),
         }
     }
@@ -124,7 +124,7 @@ impl Bucket {
     /// # Errors
     /// - Was unable to read the bucket directory
     /// - Any listed bucket is invalid
-    pub fn list_all(ctx: &impl ScoopContext) -> Result<Vec<Bucket>> {
+    pub fn list_all(ctx: &impl ScoopContext) -> Result<Box<[Bucket]>> {
         let bucket_dir = std::fs::read_dir(ctx.buckets_path())?;
 
         bucket_dir
@@ -257,9 +257,9 @@ impl Bucket {
         &self,
         ctx: &'a C,
         installed_only: bool,
-        search_regex: &PatternMatcher,
+        search_regex: &Matcher,
         search_mode: SearchMode,
-    ) -> packages::Result<Vec<Manifest>>
+    ) -> packages::Result<Box<[Manifest]>>
     where
         &'a C: Send + Sync,
     {
@@ -267,7 +267,7 @@ impl Bucket {
 
         // Ignore loose files in the buckets dir
         if !self.path().is_dir() {
-            return Ok(vec![]);
+            return Ok(Box::new([]));
         }
 
         let bucket_contents = self.list_package_names()?;
@@ -288,7 +288,7 @@ impl Bucket {
                     None
                 }
             })
-            .collect::<Vec<_>>();
+            .collect();
 
         Ok(matches)
     }

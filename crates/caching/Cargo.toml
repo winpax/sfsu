@@ -1,0 +1,18 @@
+[package]
+edition = "2024"
+name    = "caching"
+version = "0.1.0"
+
+[features]
+default = ["disk", "memory"]
+disk    = ["dep:dirs"]
+memory  = []
+
+[dependencies]
+dirs      = { version = "7.0", optional = true }
+postcard  = { version = "1.2", features = ["alloc"], default-features = false }
+serde     = { version = "1.0", default-features = false }
+thiserror = "2.0"
+
+[dev-dependencies]
+serde = { version = "1.0", features = ["derive"] }

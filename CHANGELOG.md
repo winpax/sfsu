@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0]
+
+### Changed
+
+- Updated missing error message for virustotal command
+- Added request caching to virustotal command
+- Added a new pattern matcher
+  - In search this means that you can use multiple queries,
+    each with an optional bucket, glob or regex pattern
+    (i.e `sfsu search sfsu* extras/scoop-*`)
+
+### Fixed
+- New pattern matcher is also used in the cleanup command, which will allow for `sfsu cleanup *` to work properly 
+
 ## [1.18.4]
 
 ### Changed
@@ -229,6 +243,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 For older version's changelogs, see the [releases](https://github.com/winpax/sfsu/releases) page.
 
 [Unreleased]: https://github.com/winpax/sfsu/compare/v1.18.4...HEAD
+[1.19.0]: https://github.com/winpax/sfsu/releases/tag/v1.19.0
 [1.18.4]: https://github.com/winpax/sfsu/releases/tag/v1.18.4
 [1.18.3]: https://github.com/winpax/sfsu/releases/tag/v1.18.3
 [1.18.2]: https://github.com/winpax/sfsu/releases/tag/v1.18.2

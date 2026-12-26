@@ -9,7 +9,7 @@ license     = "MIT OR Apache-2.0"
 name        = "sfsu"
 publish     = true
 repository  = "https://github.com/winpax/sfsu"
-version     = "1.18.4"
+version     = "1.19.0"
 
 [[bench]]
 harness = false
@@ -63,6 +63,9 @@ async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git", featur
 base64 = { version = "0.23", optional = true }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
+caching = { version = "*", features = [
+	"disk",
+], default-features = false, path = "./crates/caching" }
 cfg-if = "1.0"
 chrono = { version = "0.4", features = [
 	"clock",
@@ -89,7 +92,6 @@ gix = { version = "0.91", features = [
 	"blocking-http-transport-reqwest-native-tls",
 ] }
 globset = { version = "0.4.22", features = ["simd-accel"] }
-hashbrown = "0.17"
 human-panic = "2.0"
 indexmap = { version = "2.15", features = ["rayon"] }
 indicatif = { version = "0.18", features = [
@@ -163,6 +165,7 @@ winreg = "0.56"
 [dev-dependencies]
 anyhow = "1.0"
 criterion = { version = "0.8", features = ["async_tokio", "html_reports"] }
+rand = "0.10.5"
 rayon = "1.10"
 rstest = "0.29"
 tokio = { version = "1.37", features = [

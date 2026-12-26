@@ -1,4 +1,4 @@
-use crate::{contexts::ScoopContext, matching::PatternMatcher};
+use crate::{contexts::ScoopContext, matching::Matcher};
 use clap::Parser;
 
 use crate::{commands::Command, output::colours::eprintln_bright_yellow, wrappers::sizes::Size};
@@ -12,7 +12,7 @@ pub struct Args {
         global = true,
         help = "Glob or regex pattern(s) for apps to remove cache entries for"
     )]
-    apps: Vec<PatternMatcher>,
+    apps: Vec<Matcher>,
 }
 
 impl Command for Args {

@@ -1,3 +1,4 @@
+#![feature(str_as_str)]
 #![warn(clippy::all, clippy::pedantic, rust_2018_idioms)]
 #![allow(
     clippy::missing_errors_doc,

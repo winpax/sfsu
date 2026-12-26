@@ -20,7 +20,6 @@ pub struct Args {
 impl super::Command for Args {
     fn runner_sync(self, _: &impl ScoopContext) -> Result<(), anyhow::Error> {
         let shell = self.shell;
-        let shell_config = shell.config();
         let enabled_hooks: Vec<CommandsHooks> = {
             // Explicit binding here fixes type inference, as we explicitly cast it to a slice
             let enabled_hooks: &[CommandsHooks] = if self.enabled.is_empty() {
@@ -36,60 +35,7 @@ impl super::Command for Args {
         .copied()
         .collect();
 
-        match shell {
-            Shell::Powershell => {
-                print!("function scoop {{ switch ($args[0]) {{ ");
-
-                // I would love to make this all one condition, but Powershell doesn't seem to support that elegantly
-                for command in enabled_hooks {
-                    print!(
-                        "  '{hook}' {{ return sfsu.exe {command} @($args | Select-Object -Skip 1) }} ",
-                        hook = command.hook(),
-                        command = command.command()
-                    );
-                }
-
-                println!("default {{ scoop.ps1 @args }} }} }}");
-            }
-            Shell::Bash | Shell::Zsh => {
-                println!(
-                    "SCOOP_EXEC=$(which scoop) \n\
-                    scoop () {{ \n\
-                    case $1 in"
-                );
-
-                for command in enabled_hooks {
-                    println!(
-                        "({hook}) sfsu.exe {command} ${{@:2}} ;;",
-                        hook = command.hook(),
-                        command = command.command()
-                    );
-                }
-
-                println!(
-                    "(*) $SCOOP_EXEC $@ ;; \n\
-                    esac \n\
-                    }} \n\n\
-                    # Add the following to the end of your ~/.{shell_config} \n\
-                    #   source <(sfsu.exe hook --shell {shell})"
-                );
-            }
-            Shell::Nu => {
-                for command in enabled_hooks {
-                    println!(
-                        "def --wrapped \"scoop {hook}\" [...rest] {{ sfsu {command} ...$rest }}",
-                        hook = command.hook(),
-                        command = command.command()
-                    );
-                }
-
-                println!(
-                    "\n# To add this to your config, run `sfsu hook --shell {shell} | save ~/.cache/sfsu.nu`\n\
-                        # And then in your {shell_config} add the following line to the end:\n\
-                        #   source ~/.cache/sfsu.nu"
-                );
-            }
-        }
+        shell.write_hooks(&mut std::io::stdout(), &enabled_hooks)?;
 
         Ok(())
     }

@@ -1,8 +1,7 @@
 //! Structured output for the CLI
 
-use std::fmt::Display;
+use std::{collections::HashMap, fmt::Display};
 
-use hashbrown::HashMap;
 use indexmap::IndexMap;
 use itertools::Itertools;
 use serde::Serialize;
