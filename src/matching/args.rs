@@ -1,4 +1,4 @@
-use std::{rc::Rc, str::FromStr};
+use std::str::FromStr;
 
 use clap::Args;
 
@@ -72,11 +72,11 @@ impl QueryPattern {
         self.query.parse()
     }
 
-    pub fn get_buckets(&self, ctx: &impl ScoopContext) -> Result<Rc<[Bucket]>> {
+    pub fn get_buckets(&self, ctx: &impl ScoopContext) -> Result<Box<[Bucket]>> {
         if let Some(ref bucket) = self.bucket {
             let bucket = Bucket::from_name(ctx, bucket)?;
 
-            Ok(Rc::new([bucket]))
+            Ok(Box::new([bucket]))
         } else {
             Ok(Bucket::list_all(ctx)?)
         }
