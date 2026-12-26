@@ -134,7 +134,7 @@ pub struct Args {
     #[clap(from_global)]
     json: bool,
 
-    #[clap(short = 'C', long = "no_cache", help = "Avoid using cached results from virustotal", action = clap::ArgAction::SetFalse)]
+    #[clap(short = 'K', long = "no-cache", help = "Avoid using cached results from virustotal", action = clap::ArgAction::SetFalse)]
     cache: bool,
 }
 

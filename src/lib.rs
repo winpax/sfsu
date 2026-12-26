@@ -71,10 +71,12 @@ pub struct Args {
     pub command: Commands,
 
     #[clap(
+        short = 'C',
         long,
         global = true,
         help = "Disable terminal formatting",
-        env = "NO_COLOR"
+        env = "NO_COLOR",
+        alias = "no-colour"
     )]
     pub no_color: bool,
 
