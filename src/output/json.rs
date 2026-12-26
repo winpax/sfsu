@@ -73,8 +73,8 @@ impl<R: BufRead> JsonWriter<R> {
             writeln!(f, "\x1b[0m")?;
         } else {
             let mut buf = String::new();
-            let content = self.content.read_to_string(&mut buf).unwrap();
-            writeln!(f, "{content}")?;
+            self.content.read_to_string(&mut buf).unwrap();
+            writeln!(f, "{buf}")?;
         }
 
         Ok(())
