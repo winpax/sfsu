@@ -5,6 +5,7 @@ use std::{
     collections::HashSet,
     ffi::OsStr,
     path::{Path, PathBuf},
+    rc::Rc,
 };
 
 use rayon::prelude::*;
@@ -85,9 +86,9 @@ impl Bucket {
     pub fn one_or_all(
         ctx: &impl ScoopContext,
         name: Option<impl AsRef<Path>>,
-    ) -> Result<Vec<Self>> {
+    ) -> Result<Rc<[Self]>> {
         match name {
-            Some(name) => Ok(vec![Bucket::from_name(ctx, name)?]),
+            Some(name) => Ok(Rc::new([Bucket::from_name(ctx, name)?])),
             _ => Bucket::list_all(ctx),
         }
     }
@@ -124,7 +125,7 @@ impl Bucket {
     /// # Errors
     /// - Was unable to read the bucket directory
     /// - Any listed bucket is invalid
-    pub fn list_all(ctx: &impl ScoopContext) -> Result<Vec<Bucket>> {
+    pub fn list_all(ctx: &impl ScoopContext) -> Result<Rc<[Bucket]>> {
         let bucket_dir = std::fs::read_dir(ctx.buckets_path())?;
 
         bucket_dir
