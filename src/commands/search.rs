@@ -226,33 +226,49 @@ pub struct Args {
 
 impl super::Command for Args {
     fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
-        let pattern = self.pattern.get_matcher()?;
-        let matching_buckets: Vec<Bucket> = self.pattern.get_buckets(ctx)?;
+        let patterns = self.pattern.get_matchers(ctx)?;
+        let all_buckets = Bucket::list_all(ctx)?;
 
-        let buckets: HashMap<String, Vec<MatchedManifest>> = matching_buckets
-            .par_iter()
-            .filter_map(
-                |bucket| match bucket.matches(ctx, self.installed, &pattern, self.mode) {
-                    Ok(manifests) => {
-                        let matches = manifests
-                            .into_par_iter()
-                            .map(|manifest| {
-                                MatchedManifest::new(ctx, manifest, &pattern, self.mode, self.arch)
-                            })
-                            .filter(|matched_manifest| {
-                                matched_manifest.should_match(self.installed)
-                            })
-                            .collect::<Vec<_>>();
+        let buckets: HashMap<String, Vec<MatchedManifest>> = patterns
+            .into_iter()
+            .map(|pattern| {
+                let buckets = if let Some(bucket) = pattern.bucket {
+                    &[bucket]
+                } else {
+                    all_buckets.as_slice()
+                };
 
-                        if matches.is_empty() {
-                            None
-                        } else {
-                            Some((bucket.name().to_string(), matches))
+                let patmatch = pattern.matcher;
+
+                buckets
+                    .iter()
+                    .filter_map(|bucket| {
+                        match bucket.matches(ctx, self.installed, &patmatch, self.mode) {
+                            Ok(manifests) => {
+                                let matched = manifests
+                                    .into_par_iter()
+                                    .map(|manifest| {
+                                        MatchedManifest::new(
+                                            ctx, manifest, &patmatch, self.mode, self.arch,
+                                        )
+                                    })
+                                    .filter(|matched_manifest| {
+                                        matched_manifest.should_match(self.installed)
+                                    })
+                                    .collect::<Vec<_>>();
+
+                                if matched.is_empty() {
+                                    None
+                                } else {
+                                    Some((bucket.name().to_string(), matched))
+                                }
+                            }
+                            _ => None,
                         }
-                    }
-                    _ => None,
-                },
-            )
+                    })
+                    .collect_vec()
+            })
+            .flatten()
             .collect();
 
         if self.json {

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated missing error message for virustotal command
 - Added request caching to virustotal command
+- Added a new pattern matcher
+  - In search this means that you can use multiple queries,
+    each with an optional bucket, glob or regex pattern
+    (i.e `sfsu search sfsu* extras/scoop-*`)
 
 ## [1.18.4]
 
