@@ -231,44 +231,40 @@ impl super::Command for Args {
 
         let buckets: HashMap<String, Vec<MatchedManifest>> = patterns
             .into_iter()
-            .map(|pattern| {
+            .flat_map(|pattern| {
                 let buckets = if let Some(bucket) = pattern.bucket {
-                    &[bucket]
+                    Box::new([bucket])
                 } else {
-                    all_buckets.as_slice()
+                    all_buckets.clone()
                 };
 
                 let patmatch = pattern.matcher;
 
-                buckets
-                    .iter()
-                    .filter_map(|bucket| {
-                        match bucket.matches(ctx, self.installed, &patmatch, self.mode) {
-                            Ok(manifests) => {
-                                let matched = manifests
-                                    .into_par_iter()
-                                    .map(|manifest| {
-                                        MatchedManifest::new(
-                                            ctx, manifest, &patmatch, self.mode, self.arch,
-                                        )
-                                    })
-                                    .filter(|matched_manifest| {
-                                        matched_manifest.should_match(self.installed)
-                                    })
-                                    .collect::<Vec<_>>();
+                buckets.into_iter().filter_map(move |bucket| {
+                    match bucket.matches(ctx, self.installed, &patmatch, self.mode) {
+                        Ok(manifests) => {
+                            let matched = manifests
+                                .into_par_iter()
+                                .map(|manifest| {
+                                    MatchedManifest::new(
+                                        ctx, manifest, &patmatch, self.mode, self.arch,
+                                    )
+                                })
+                                .filter(|matched_manifest| {
+                                    matched_manifest.should_match(self.installed)
+                                })
+                                .collect::<Vec<_>>();
 
-                                if matched.is_empty() {
-                                    None
-                                } else {
-                                    Some((bucket.name().to_string(), matched))
-                                }
+                            if matched.is_empty() {
+                                None
+                            } else {
+                                Some((bucket.name().to_string(), matched))
                             }
-                            _ => None,
                         }
-                    })
-                    .collect_vec()
+                        _ => None,
+                    }
+                })
             })
-            .flatten()
             .collect();
 
         if self.json {
