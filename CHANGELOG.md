@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     each with an optional bucket, glob or regex pattern
     (i.e `sfsu search sfsu* extras/scoop-*`)
 
+### Fixed
+- New pattern matcher is also used in the cleanup command, which will allow for `sfsu cleanup *` to work properly 
+
 ## [1.18.4]
 
 ### Changed
