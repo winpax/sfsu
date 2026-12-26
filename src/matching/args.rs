@@ -1,14 +1,24 @@
-use std::{ops::Deref, str::FromStr};
+use std::str::FromStr;
 
 use clap::Args;
 
 use crate::{
     buckets::{self, Bucket},
     contexts::ScoopContext,
-    matching::Matcher,
+    matching::{Matcher, pattern},
 };
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
+
+pub mod matcher {
+    use crate::{buckets::Bucket, matching::Matcher};
+
+    #[derive(Debug, Clone)]
+    pub struct QueryMatcher {
+        pub bucket: Option<Bucket>,
+        pub matcher: Matcher,
+    }
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -16,12 +26,14 @@ pub enum Error {
     MissingQuery,
     #[error("{0}")]
     Buckets(#[from] buckets::Error),
+    #[error("{0}")]
+    Pattern(#[from] pattern::Error),
 }
 
 #[derive(Debug, Args, Clone)]
 pub struct ArgsMatcher {
-    #[clap(help = "The package query")]
-    pub query: QueryPattern,
+    #[clap(help = "The package(s) query")]
+    query: Vec<QueryPattern>,
 
     #[clap(
         short,
@@ -31,11 +43,21 @@ pub struct ArgsMatcher {
     pub case_sensitive: bool,
 }
 
-impl Deref for ArgsMatcher {
-    type Target = QueryPattern;
+impl ArgsMatcher {
+    pub fn get_matchers(&self, ctx: &impl ScoopContext) -> Result<Vec<matcher::QueryMatcher>> {
+        self.query
+            .iter()
+            .map(|query| {
+                let matcher = query.get_matcher()?.case_sensitive(self.case_sensitive);
+                let bucket = query
+                    .bucket
+                    .as_ref()
+                    .map(|bucket_name| Bucket::from_name(ctx, bucket_name))
+                    .transpose()?;
 
-    fn deref(&self) -> &Self::Target {
-        &self.query
+                Ok(matcher::QueryMatcher { bucket, matcher })
+            })
+            .collect()
     }
 }
 
