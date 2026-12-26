@@ -2,10 +2,9 @@ use std::{path::Path, str::FromStr, time::Duration};
 
 use crate::{
     contexts::ScoopContext,
-    packages::{
-        metadata,
-        reference::{manifest, package},
-    },
+    handles::packages::PackageHandle,
+    matching::args::ArgsMatcher,
+    packages::Manifest,
     progress::{
         Message,
         indicatif::{MultiProgress, ProgressBar},
@@ -17,19 +16,14 @@ use clap::Parser;
 use futures::{StreamExt, TryFutureExt, stream::FuturesUnordered};
 use itertools::Itertools;
 
-use crate::{
-    abandon,
-    handlers::{AppsDecider, ListApps},
-    logging::macros::ddbg,
-    output::colours::eprintln_green,
-};
+use crate::{logging::macros::ddbg, output::colours::eprintln_green};
 
 #[derive(Debug, Clone, Parser)]
 #[allow(clippy::struct_excessive_bools)]
 /// Cleanup apps by removing old versions
 pub struct Args {
-    #[clap(help = "The app(s) to cleanup")]
-    apps: Vec<package::Reference>,
+    #[clap(flatten)]
+    apps: ArgsMatcher,
 
     #[clap(short, long, help = "Cleanup all installed apps")]
     all: bool,
@@ -52,34 +46,23 @@ pub struct Args {
 }
 
 impl super::Command for Args {
-    async fn runner(mut self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
-        let provided_apps = std::mem::take(&mut self.apps);
-
-        let cleanup_apps = match AppsDecider::new(ctx, self.list_apps(), provided_apps).decide()? {
-            Some(apps) if apps.is_empty() => abandon!("No apps selected"),
-            None => abandon!("No apps selected"),
-            Some(apps) => apps,
-        };
+    async fn runner(self, ctx: &impl ScoopContext) -> anyhow::Result<()> {
+        let cleanup_apps = self.apps.get_matchers(ctx)?.list_manifests(ctx)?;
 
         let mp = MultiProgress::new();
 
         let cleanup_tasks = cleanup_apps
-            .iter()
-            .map(|reference| {
-                self.cleanup_app(ctx, reference, mp.clone())
-                    .map_err(|error| {
-                        anyhow::anyhow!(
-                            "Failed to cleanup {}: {error}",
-                            match &reference.manifest {
-                                manifest::Reference::File(path_buf) =>
-                                    path_buf.display().to_string(),
-                                manifest::Reference::BucketNamePair { bucket, name } =>
-                                    format!("{bucket}/{name}"),
-                                manifest::Reference::Name(name) => name.clone(),
-                                manifest::Reference::Url(url) => url.to_string(),
-                            }
-                        )
-                    })
+            .values()
+            .flat_map(|manifests| {
+                manifests.iter().map(|manifest| {
+                    self.cleanup_app(ctx, manifest, mp.clone())
+                        .map_err(|error| {
+                            anyhow::anyhow!(
+                                "Failed to cleanup {}: {error}",
+                                manifest.name_opt().unwrap_or("unknown")
+                            )
+                        })
+                })
             })
             .collect::<FuturesUnordered<_>>()
             .collect::<Vec<_>>()
@@ -98,43 +81,17 @@ impl super::Command for Args {
 }
 
 impl Args {
-    fn list_apps<C: ScoopContext>(&self) -> ListApps<C> {
-        let all = self.all;
-        std::rc::Rc::new(move |ctx: &C| {
-            if all {
-                let installed_apps: Vec<package::Reference> = {
-                    let installed_apps = ctx.installed_apps()?;
-                    let manifest_paths = installed_apps.into_iter().filter_map(|path| {
-                        let manifest_path = metadata::resolve_manifest_path(path.join("current"));
-
-                        manifest_path
-                            .try_exists()
-                            .ok()
-                            .and_then(|exists| exists.then_some(manifest_path))
-                    });
-
-                    let references = manifest_paths
-                        .map(|path| manifest::Reference::File(path).into_package_ref());
-
-                    references.collect()
-                };
-
-                anyhow::Ok(Some(installed_apps))
-            } else {
-                anyhow::Ok(None)
-            }
-        })
-    }
-
     async fn cleanup_app(
         &self,
         ctx: &impl ScoopContext,
-        app: &package::Reference,
+        manifest: &Manifest,
         mp: MultiProgress,
     ) -> anyhow::Result<()> {
-        let Ok(app_handle) = app.clone().open_handle(ctx).await else {
+        let Ok(app_handle) = PackageHandle::from_manifest(ctx, manifest).await else {
             return Ok(());
         };
+
+        let manifest_name = manifest.name_opt().unwrap_or("unknown");
 
         let current_version = app_handle.local_version()?;
 
@@ -154,7 +111,7 @@ impl Args {
                     let Ok(cache_entry) = CacheEntry::parse_path(ddbg!(entry.path())) else {
                         return None;
                     };
-                    if Some(&cache_entry.name) == app.name().as_ref()
+                    if Some(cache_entry.name.as_str()) == manifest.name_opt()
                         && cache_entry.version != current_version
                     {
                         Some((entry.path(), cache_entry))
@@ -172,7 +129,10 @@ impl Args {
 
                 pb.set_style(style(
                     None,
-                    Some(Message::prefix().with_message(&format!("Cleaning up {app} cache"))),
+                    Some(
+                        Message::prefix()
+                            .with_message(&format!("Cleaning up {manifest_name} cache")),
+                    ),
                 ));
 
                 for (path, cache_entry) in cache_entries {
@@ -193,7 +153,7 @@ impl Args {
 
                 debug!("Cleaned up old cache entries");
 
-                pb.finish_with_message(format!("Cleaned up old cache entries for {app}"));
+                pb.finish_with_message(format!("Cleaned up old cache entries for {manifest_name}"));
             }
         }
 
@@ -205,11 +165,14 @@ impl Args {
 
             pb.set_style(style(
                 None,
-                Some(Message::prefix().with_message(&format!("Cleaning up {app} versions"))),
+                Some(
+                    Message::prefix()
+                        .with_message(&format!("Cleaning up {manifest_name} versions")),
+                ),
             ));
 
             for version in old_versions {
-                debug!("Cleaning up {app}@{}", version.version());
+                debug!("Cleaning up {manifest_name}@{}", version.version());
                 if self.dry_run {
                     debug!(
                         "Would remove old version directory: {}",
@@ -221,7 +184,7 @@ impl Args {
                 pb.inc(1);
             }
 
-            pb.finish_with_message(format!("Cleaned up old versions for {app}"));
+            pb.finish_with_message(format!("Cleaned up old versions for {manifest_name}"));
         }
 
         Ok(())
