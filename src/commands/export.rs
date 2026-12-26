@@ -1,5 +1,6 @@
 use clap::Parser;
 
+use crate::output::json::JsonWriter;
 use crate::{config, contexts::ScoopContext};
 
 use crate::models::export::Export;
@@ -25,7 +26,8 @@ impl super::Command for Args {
 
         let output = serde_json::to_string_pretty(&export)?;
 
-        println!("{output}");
+        let writer = JsonWriter::from_string(output);
+        writer.write(std::io::stdout())?;
 
         Ok(())
     }
