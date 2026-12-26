@@ -4782,7 +4782,6 @@ dependencies = [
  "git2",
  "gix",
  "globset",
- "hashbrown 0.17.2",
  "heck",
  "human-panic",
  "indexmap 2.15.0",
