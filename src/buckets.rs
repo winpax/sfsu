@@ -5,7 +5,6 @@ use std::{
     collections::HashSet,
     ffi::OsStr,
     path::{Path, PathBuf},
-    rc::Rc,
 };
 
 use rayon::prelude::*;
@@ -49,7 +48,7 @@ pub enum Error {
 /// Bucket result type
 pub type Result<T> = std::result::Result<T, Error>;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 /// A bucket
 pub struct Bucket {
     bucket_path: PathBuf,
@@ -260,7 +259,7 @@ impl Bucket {
         installed_only: bool,
         search_regex: &Matcher,
         search_mode: SearchMode,
-    ) -> packages::Result<Vec<Manifest>>
+    ) -> packages::Result<Box<[Manifest]>>
     where
         &'a C: Send + Sync,
     {
@@ -268,7 +267,7 @@ impl Bucket {
 
         // Ignore loose files in the buckets dir
         if !self.path().is_dir() {
-            return Ok(vec![]);
+            return Ok(Box::new([]));
         }
 
         let bucket_contents = self.list_package_names()?;
@@ -289,7 +288,7 @@ impl Bucket {
                     None
                 }
             })
-            .collect::<Vec<_>>();
+            .collect();
 
         Ok(matches)
     }

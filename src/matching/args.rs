@@ -5,18 +5,99 @@ use clap::Args;
 use crate::{
     buckets::{self, Bucket},
     contexts::ScoopContext,
-    matching::{Matcher, pattern},
+    matching::{Matcher, args::matcher::QueryMatchers, pattern},
 };
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 pub mod matcher {
-    use crate::{buckets::Bucket, matching::Matcher};
+    use std::{collections::HashMap, ops::Deref, vec};
+
+    use super::Result;
+
+    use crate::{
+        buckets::Bucket,
+        contexts::ScoopContext,
+        matching::Matcher,
+        packages::{Manifest, SearchMode},
+    };
 
     #[derive(Debug, Clone)]
     pub struct QueryMatcher {
         pub bucket: Option<Bucket>,
         pub matcher: Matcher,
+    }
+
+    impl QueryMatcher {
+        pub fn list_manifests(
+            &self,
+            ctx: &impl ScoopContext,
+            default_buckets: &[Bucket],
+        ) -> HashMap<Bucket, Box<[Manifest]>> {
+            let buckets = if let Some(ref bucket) = self.bucket {
+                Box::new([bucket.clone()])
+            } else {
+                default_buckets.to_vec().into_boxed_slice()
+            };
+
+            buckets
+                .into_iter()
+                .filter_map(|bucket| {
+                    match bucket.matches(ctx, true, &self.matcher, SearchMode::Name) {
+                        Ok(manifests) => {
+                            if manifests.is_empty() {
+                                None
+                            } else {
+                                Some((bucket, manifests))
+                            }
+                        }
+                        _ => None,
+                    }
+                })
+                .collect()
+        }
+    }
+
+    pub struct QueryMatchers(pub(super) Box<[QueryMatcher]>);
+
+    impl Deref for QueryMatchers {
+        type Target = [QueryMatcher];
+
+        fn deref(&self) -> &Self::Target {
+            self.0.deref()
+        }
+    }
+
+    impl QueryMatchers {
+        pub fn list_manifests(
+            &self,
+            ctx: &impl ScoopContext,
+        ) -> Result<HashMap<Bucket, Box<[Manifest]>>> {
+            let all_buckets = Bucket::list_all(ctx)?;
+
+            Ok(self
+                .iter()
+                .map(|query| query.list_manifests(ctx, &all_buckets))
+                .fold(HashMap::new(), |acc, map| {
+                    acc.into_iter().chain(map).collect()
+                }))
+        }
+    }
+
+    impl FromIterator<QueryMatcher> for QueryMatchers {
+        fn from_iter<I: IntoIterator<Item = QueryMatcher>>(iter: I) -> Self {
+            Self(FromIterator::from_iter(iter))
+        }
+    }
+
+    impl IntoIterator for QueryMatchers {
+        type Item = QueryMatcher;
+
+        type IntoIter = vec::IntoIter<QueryMatcher>;
+
+        fn into_iter(self) -> Self::IntoIter {
+            self.0.into_iter()
+        }
     }
 }
 
@@ -44,7 +125,7 @@ pub struct ArgsMatcher {
 }
 
 impl ArgsMatcher {
-    pub fn get_matchers(&self, ctx: &impl ScoopContext) -> Result<Vec<matcher::QueryMatcher>> {
+    pub fn get_matchers(&self, ctx: &impl ScoopContext) -> Result<QueryMatchers> {
         self.query
             .iter()
             .map(|query| {
