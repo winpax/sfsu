@@ -17,7 +17,7 @@ pub(crate) mod known {
 use crate::{
     contexts::ScoopContext,
     git::{self, Repo},
-    matching::PatternMatcher,
+    matching::Matcher,
     packages::{self, CreateManifest, InstallManifest, Manifest, SearchMode},
 };
 
@@ -257,7 +257,7 @@ impl Bucket {
         &self,
         ctx: &'a C,
         installed_only: bool,
-        search_regex: &PatternMatcher,
+        search_regex: &Matcher,
         search_mode: SearchMode,
     ) -> packages::Result<Vec<Manifest>>
     where

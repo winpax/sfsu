@@ -9,7 +9,7 @@ use crate::{
     Architecture,
     buckets::Bucket,
     contexts::ScoopContext,
-    matching::PatternMatcher,
+    matching::{Matcher, args::ArgsMatcher},
     packages::{Manifest, MergeDefaults, SearchMode},
     version::Version,
 };
@@ -36,7 +36,7 @@ impl MatchCriteria {
     /// Check if the name matches
     pub fn matches(
         file_name: &str,
-        pattern: &PatternMatcher,
+        pattern: &Matcher,
         list_binaries: impl FnOnce() -> Vec<String>,
         mode: SearchMode,
     ) -> Self {
@@ -53,14 +53,14 @@ impl MatchCriteria {
         output
     }
 
-    fn match_names(&mut self, pattern: &PatternMatcher, file_name: &str) -> &mut Self {
+    fn match_names(&mut self, pattern: &Matcher, file_name: &str) -> &mut Self {
         if pattern.is_match(file_name) {
             self.name = true;
         }
         self
     }
 
-    fn match_binaries(&mut self, pattern: &PatternMatcher, binaries: Vec<String>) -> &mut Self {
+    fn match_binaries(&mut self, pattern: &Matcher, binaries: Vec<String>) -> &mut Self {
         let binary_matches = binaries
             .into_iter()
             .filter(|binary| pattern.is_match(binary))
@@ -96,7 +96,7 @@ impl MatchedManifest {
     pub fn new(
         ctx: &impl ScoopContext,
         manifest: Manifest,
-        pattern: &PatternMatcher,
+        pattern: &Matcher,
         mode: SearchMode,
         arch: Architecture,
     ) -> MatchedManifest {
@@ -205,15 +205,8 @@ struct MatchedOutput {
 #[derive(Debug, Clone, Parser)]
 /// Search for a package
 pub struct Args {
-    #[clap(help = "The glob or regex pattern to search for, using glob or Rust Regex syntax")]
-    pattern: String,
-
-    #[clap(
-        short,
-        long,
-        help = "Whether or not the pattern should match case-sensitively"
-    )]
-    case_sensitive: bool,
+    #[clap(flatten)]
+    pattern: ArgsMatcher,
 
     #[clap(short, long, help = "The bucket to exclusively search in")]
     bucket: Option<String>,
@@ -233,33 +226,8 @@ pub struct Args {
 
 impl super::Command for Args {
     fn runner_sync(self, ctx: &impl ScoopContext) -> Result<(), anyhow::Error> {
-        let (bucket, raw_pattern) =
-            if let Some((bucket, raw_pattern)) = self.pattern.split_once('/') {
-                warn!("bucket/package syntax is deprecated. Please use the --bucket flag instead");
-                (
-                    Some({
-                        // Bucket flag overrides bucket/package syntax
-                        if let Some(bucket) = self.bucket {
-                            warn!("Using bucket flag instead of bucket/package syntax");
-                            bucket
-                        } else {
-                            bucket.to_string()
-                        }
-                    }),
-                    raw_pattern.to_string(),
-                )
-            } else {
-                (self.bucket, self.pattern)
-            };
-
-        let pattern = raw_pattern
-            .parse::<PatternMatcher>()?
-            .case_sensitive(self.case_sensitive);
-
-        let matching_buckets: Vec<Bucket> = match bucket.map(|name| Bucket::from_name(ctx, name)) {
-            Some(Ok(bucket)) => vec![bucket],
-            _ => Bucket::list_all(ctx)?,
-        };
+        let pattern = self.pattern.get_matcher()?;
+        let matching_buckets: Vec<Bucket> = self.pattern.get_buckets(ctx)?;
 
         let buckets: HashMap<String, Vec<MatchedManifest>> = matching_buckets
             .par_iter()
