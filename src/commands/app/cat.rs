@@ -1,14 +1,9 @@
-use std::{fs::File, io::Read, sync::atomic::Ordering};
+use std::fs::File;
 
-use crate::{contexts::ScoopContext, packages::reference::package};
+use crate::{contexts::ScoopContext, output::json::JsonWriter, packages::reference::package};
 use clap::Parser;
-use syntect::{
-    easy::HighlightLines,
-    highlighting::Style,
-    util::{LinesWithEndings, as_24_bit_terminal_escaped},
-};
 
-use crate::{COLOR_ENABLED, abandon};
+use crate::abandon;
 
 #[derive(Debug, Clone, Parser)]
 /// Show content of specified manifest
@@ -61,39 +56,16 @@ impl super::Command for Args {
 
         let manifest = &manifests[0];
 
-        let manifest_content = {
-            let mut buf = String::new();
+        let file = File::open(manifest)?;
 
-            let mut file = File::open(manifest)?;
-            file.read_to_string(&mut buf)?;
-
-            buf
-        };
-
-        if COLOR_ENABLED.load(Ordering::Relaxed) {
-            let theme_data = themes::Sets::load()?;
-            let theme = if self.theme.is_light() {
-                theme_data.get_light_theme()
-            } else {
-                theme_data.get_dark_theme()
-            };
-
-            let syntax = theme_data.get_json();
-
-            let mut highlighter = HighlightLines::new(syntax, theme);
-
-            for line in LinesWithEndings::from(&manifest_content) {
-                let ranges: Vec<(Style, &str)> = highlighter
-                    .highlight_line(line, &theme_data.syntax)
-                    .unwrap();
-                print!("{}", as_24_bit_terminal_escaped(&ranges[..], false));
-            }
-
-            // Clear the formatting
-            println!("\x1b[0m");
+        let mut writer = JsonWriter::from_reader(file);
+        writer.set_theme(if self.theme.is_light() {
+            termbg::Theme::Light
         } else {
-            print!("{manifest_content}");
-        }
+            termbg::Theme::Dark
+        });
+        let mut stdout = std::io::stdout();
+        writer.write(&mut stdout)?;
 
         Ok(())
     }

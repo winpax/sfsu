@@ -6,6 +6,7 @@
 //!
 pub mod colours;
 pub mod consts;
+pub mod json;
 pub mod sectioned;
 pub mod structured;
 pub mod truncate;

@@ -147,7 +147,7 @@ impl super::Command for Args {
     ) -> Result<(), anyhow::Error> {
         let config = ctx.config();
         let api_key = config.virustotal_api_key.clone().calm_expect(
-            "No virustotal api key found.\n  Get one at https://www.virustotal.com/gui/my-apikey and set with\n  scoop config virustotal_api_key <API key>",
+            "No virustotal api key found.\n Get one at https://www.virustotal.com/gui/my-apikey and set with\n  scoop config virustotal_api_key <API key>",
         );
 
         let client = async_vt3::VtClient::new(&api_key).user_agent(USER_AGENT);
