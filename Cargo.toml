@@ -188,3 +188,6 @@ shadow-rs = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
 tokio = { version = "1.37", features = ["full"] }
 toml = "1.2"
 winres = "0.1"
+
+[patch.crates-io]
+dirs-sys = { git = "https://github.com/winpax/dirs-sys.git" }
