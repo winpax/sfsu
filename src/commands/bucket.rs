@@ -20,7 +20,7 @@ pub enum Commands {
     List(list::Args),
     Known(known::Args),
     Unused(unused::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Outdated(outdated::Args),
     Update(update::Args),
 }
@@ -36,7 +36,7 @@ impl Runnable for Commands {
             Commands::List(args) => args.run(ctx).await,
             Commands::Known(args) => args.run(ctx).await,
             Commands::Unused(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Outdated(args) => args.run(ctx).await,
             Commands::Update(args) => args.run(ctx).await,
         }
