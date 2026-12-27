@@ -92,6 +92,7 @@ unmaintained = "workspace"
 allow = [
     "Apache-2.0",
     "BSD-3-Clause",
+    "ISC",
     "MIT",
     "Unicode-3.0",
     "Zlib",
@@ -110,6 +111,7 @@ confidence-threshold = 0.8
 exceptions = [
     # Each entry is the crate and version constraint, and its specific allow
     # list
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-root-certs" },
     { allow = ["MPL-2.0"], crate = "uluru" },
     # { allow = ["Unicode-DFS-2016"], crate = "unicode-ident" },
 ]
