@@ -4,8 +4,17 @@ idiomatic_version_file_enable_tools = ["rust"]
 [tools]
 "cargo:cargo-deny"           = "latest"
 "github:mstorsjo/llvm-mingw" = "latest"
-"http:nasm"                  = { version = "3.02", platforms = { linux-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/linux/nasm-{{ version }}-0.fc43.x86_64.rpm" }, macos-arm64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }, macos-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }, windows-x32 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win32/nasm-{{ version }}-win32.zip" }, windows-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win64/nasm-{{ version }}-win64.zip" } } }
 python                       = "3.15"
+
+[tools."http:nasm"]
+version = "3.02"
+
+[tools."http:nasm".platforms]
+linux-x64   = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/linux/nasm-{{ version }}-0.fc43.x86_64.rpm" }
+macos-arm64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }
+macos-x64   = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/macosx/nasm-{{ version }}-macosx.zip" }
+windows-x32 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win32/nasm-{{ version }}-win32.zip" }
+windows-x64 = { url = "https://www.nasm.us/pub/nasm/releasebuilds/{{ version }}/win64/nasm-{{ version }}-win64.zip" }
 
 [tasks.check]
 alias = "c"
@@ -33,4 +42,5 @@ flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 '''
 
 [tasks.ci]
-depends = ["check", "release:all"]
+depends                      = ["check", "release:all"]
+env.AWS_LC_SYS_PREBUILT_NASM = 1
