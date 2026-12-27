@@ -57,9 +57,7 @@ v2 = []
 
 [dependencies]
 anyhow = "1.0"
-async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git", features = [
-	"native-tls",
-] }
+async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git" }
 base64 = { version = "0.23", optional = true }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
@@ -82,8 +80,9 @@ dunce = "1.0"
 futures = "0.3"
 git2 = "0.22"
 gix = { version = "0.91", features = [
-	"blocking-http-transport-reqwest-native-tls",
+	"blocking-http-transport-reqwest-rust-tls",
 ] }
+gix-object = "0.67"
 globset = { version = "0.4", features = ["simd-accel"] }
 hashbrown = "0.17"
 human-panic = "2.0"
@@ -115,16 +114,12 @@ quork = { version = "0.9", path = "./crates/quork", default-features = false, fe
 ratatui = "0.30"
 rayon = "1.10"
 regex = "1.12"
-reqwest = { version = "0.13", default-features = false, features = [
+reqwest = { version = "0.13", features = [
 	"blocking",
 	"brotli",
-	"charset",
 	"deflate",
 	"gzip",
-	"http2",
-	"native-tls",
 	"stream",
-	"system-proxy",
 ] }
 semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -170,6 +165,7 @@ url = "2.5"
 
 [build-dependencies]
 contribs = { version = "*", path = "crates/contribs" }
+dotenv = "0.15"
 dotenvy = { version = "0.15", git = "https://github.com/allan2/dotenvy.git", features = [
 	"macros",
 ] }
