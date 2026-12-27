@@ -29,4 +29,5 @@ jobs:
           submodules: recursive
       - uses: Swatinem/rust-cache@v2
       - uses: jdx/mise-action@v5
-      - run: mise run ci
+      - run: cargo clippy --target x86_64-pc-windows-gnullvm
+      - run: mise run release:all
