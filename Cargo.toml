@@ -64,10 +64,6 @@ base64 = { version = "0.23", optional = true }
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
 cfg-if = "1.0"
-chrono = { version = "0.4", features = [
-	"clock",
-	"serde",
-], default-features = false }
 clap = { version = "4.6", features = [
 	"derive",
 	"env",
@@ -98,6 +94,7 @@ indicatif = { version = "0.18", features = [
 	"tokio",
 ] }
 itertools = "0.16"
+jiff = { version = "1.1.1", default-features = false }
 log = { version = "0.4", features = ["std"] }
 md-5 = "0.11"
 mockall = { version = "0.15", features = ["nightly"] }

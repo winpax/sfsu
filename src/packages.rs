@@ -4,10 +4,10 @@
 
 use std::{path::Path, time::SystemTimeError};
 
-use chrono::{DateTime, FixedOffset};
 use gix::{
     object::tree::diff::Action, revision::walk::Sorting, traverse::commit::simple::CommitTimeOrder,
 };
+use jiff::ZonedDateTime;
 use rayon::prelude::*;
 use serde::Deserialize;
 use strum::Display;
@@ -177,10 +177,8 @@ pub enum Error {
     DeltaNoPath,
     #[error("Cannot find git commit where package was updated")]
     NoUpdatedCommit,
-    #[error(
-        "Invalid time. (time went backwards or way way way too far forwards (hello future! whats it like?))"
-    )]
-    InvalidTime,
+    #[error("Invalid time: {0}")]
+    InvalidTime(#[from] jiff::Error),
     #[error("Invalid timezone provided. (where are you?)")]
     InvalidTimeZone,
     #[error("Git provided no output")]
@@ -729,7 +727,7 @@ impl Manifest {
     pub fn last_updated_info(
         &self,
         ctx: &impl ScoopContext,
-    ) -> Result<(Option<DateTime<FixedOffset>>, Option<Signature>)> {
+    ) -> Result<(Option<ZonedDateTime>, Option<Signature>)> {
         let bucket = Bucket::from_name(ctx, unsafe { self.bucket() })?;
 
         let repo = Repo::from_bucket(&bucket)?;
@@ -797,9 +795,7 @@ impl Manifest {
             })
             .ok_or(Error::NoUpdatedCommit)??;
 
-        let date_time = git::parity::Time::from(updated_commit.time()?)
-            .to_datetime()
-            .ok_or(Error::InvalidTime)?;
+        let date_time = git::parity::Time::from(updated_commit.time()?).to_zoned_datetime()?;
 
         let author_wrapped =
             Signature::try_from(updated_commit.author().map_err(git::Error::from)?)

@@ -1,7 +1,7 @@
 use std::{fs::File, io::Write, path::PathBuf};
 
 use anyhow::Context;
-use chrono::Local;
+use jiff::ZonedDateTime;
 use log::{Level, LevelFilter};
 use rayon::iter::{ParallelBridge, ParallelIterator};
 
@@ -33,14 +33,16 @@ impl Logger {
             } else {
                 ctx.logging_dir()?
             };
-            let date = Local::now();
+            let date = ZonedDateTime::now();
             let log_file = async || {
                 let mut i = 0;
                 loop {
                     i += 1;
 
-                    let log_path =
-                        logs_dir.join(format!("sfsu-{}-{i}.log", date.format("%Y-%m-%d-%H-%M-%S")));
+                    let log_path = logs_dir.join(format!(
+                        "sfsu-{}-{i}.log",
+                        date.timestamp().strftime("%Y-%m-%d-%H-%M-%S")
+                    ));
 
                     if !log_path.exists() {
                         break File::create(log_path);

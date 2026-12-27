@@ -2,61 +2,48 @@
 
 use std::{
     fmt::{Debug, Display},
-    time::{SystemTime, UNIX_EPOCH},
+    time::SystemTime,
 };
 
-use chrono::{DateTime, Local, LocalResult, TimeZone};
 use derive_more::{AsMut, AsRef, Deref, DerefMut};
+use jiff::{Timestamp, ZonedDateTime, tz::TimeZone};
 use serde::Serialize;
 
 use super::serialize::SerializeDisplay;
 
-fn system_time_to_date_time(time: SystemTime) -> LocalResult<DateTime<Local>> {
-    let (secs, nano_secs) = time
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| {
-            (
-                duration
-                    .as_secs()
-                    .try_into()
-                    .expect("time within reasonable range"),
-                duration.subsec_nanos(),
-            )
-        })
-        .expect("time not to have gone backwards");
-
-    Local.timestamp_opt(secs, nano_secs)
-}
-
 #[derive(Debug, Clone, AsRef, AsMut, Deref, DerefMut)]
 /// A nicer way to display times
-pub struct NicerTime<Tz: TimeZone>(DateTime<Tz>);
+pub struct NicerTime(ZonedDateTime);
 
-impl From<SystemTime> for NicerTime<Local> {
+impl From<SystemTime> for NicerTime {
     fn from(time: SystemTime) -> Self {
-        Self(system_time_to_date_time(time).unwrap())
+        Self(
+            Timestamp::try_from(time)
+                .map(|ts| ts.to_zoned_datetime(TimeZone::system()))
+                .expect("time to have not gone backwards"),
+        )
     }
 }
 
-impl<Tz: TimeZone> From<DateTime<Tz>> for NicerTime<Tz> {
-    fn from(time: DateTime<Tz>) -> Self {
+impl From<ZonedDateTime> for NicerTime {
+    fn from(time: ZonedDateTime) -> Self {
         Self(time)
     }
 }
 
-impl<Tz: TimeZone> Display for NicerTime<Tz>
-where
-    Tz::Offset: Display,
-{
+impl Display for NicerTime {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        Display::fmt(&self.0.with_timezone(&Local).format("%Y-%m-%d %H:%M:%S"), f)
+        Display::fmt(
+            &self
+                .0
+                .with_time_zone(TimeZone::system())
+                .strftime("%Y-%m-%d %H:%M:%S"),
+            f,
+        )
     }
 }
 
-impl<Tz: TimeZone> Serialize for NicerTime<Tz>
-where
-    Tz::Offset: Display,
-{
+impl Serialize for NicerTime {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         SerializeDisplay::from(self).serialize(serializer)
     }
