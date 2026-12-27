@@ -1,21 +1,11 @@
-use std::{
-    fs::{File, OpenOptions},
-    path::Path,
-};
+use std::{fs::OpenOptions, path::Path};
 
-use syntect::highlighting::ThemeSet;
+use syntect::{highlighting::ThemeSet, parsing::SyntaxSet};
+use theme_set::Sets;
 
 const INCLUDED_THEMES: &[&str] = &["Catppuccin Mocha", "Catppuccin Latte"];
 
-fn open_dump(path: impl AsRef<Path>) -> std::io::Result<File> {
-    OpenOptions::new()
-        .create(true)
-        .truncate(true)
-        .write(true)
-        .open(path)
-}
-
-fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>> {
+fn load_themes() -> Result<ThemeSet, Box<dyn std::error::Error>> {
     let mut theme_set =
         ThemeSet::load_from_folder("assets/themes").expect("failed to load theme set");
 
@@ -31,13 +21,11 @@ fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>>
     if theme_count == 0 {
         println!("cargo::error=Missing themes. Check that submodules have been initialised")
     }
-    let output = open_dump(path)?;
 
-    postcard::to_io(&theme_set, output)?;
-    Ok(())
+    Ok(theme_set)
 }
 
-fn dump_syntaxes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>> {
+fn load_syntaxes() -> Result<SyntaxSet, Box<dyn std::error::Error>> {
     let mut ssb = syntect::parsing::SyntaxSetBuilder::new();
     ssb.add_from_folder("assets/syntax", true).unwrap();
     let syntax_set = ssb.build();
@@ -51,16 +39,25 @@ fn dump_syntaxes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error
         println!("cargo::error=Missing JSON syntax definition")
     }
 
-    let output = open_dump(path)?;
-    postcard::to_io(&syntax_set, output)?;
-
-    Ok(())
+    Ok(syntax_set)
 }
 
 fn main() {
-    let theme_path = std::env::var("OUT_DIR").unwrap() + "/themes.bin";
-    dump_themes(theme_path).expect("failed to dump themes");
+    let themes = load_themes().expect("failed to dump themes");
+    let syntax = load_syntaxes().expect("failed to dump syntaxes");
 
-    let syntax_path = std::env::var("OUT_DIR").unwrap() + "/syntaxes.bin";
-    dump_syntaxes(syntax_path).expect("failed to dump syntaxes");
+    let sets = Sets { themes, syntax };
+
+    let out_dir = std::env::var_os("OUT_DIR").expect("out dir");
+    let out_path: &Path = out_dir.as_ref();
+    let out_file = out_path.join("sets.bin");
+
+    let file = OpenOptions::new()
+        .create(true)
+        .truncate(true)
+        .write(true)
+        .open(out_file)
+        .unwrap();
+
+    postcard::to_io(&sets, file).unwrap();
 }

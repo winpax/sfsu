@@ -15,3 +15,4 @@ syntect = { version = "5.3", default-features = false, features = [
 	"regex-fancy",
 	"yaml-load",
 ] }
+theme-set = { version = "*", path = "../theme-set" }
