@@ -6,11 +6,15 @@ version = "0.1.0"
 [dependencies]
 postcard = "1.2"
 syntect = { version = "5.3", default-features = false, features = [
+	"parsing",
 	"regex-fancy",
 ] }
 
 [build-dependencies]
 postcard = { version = "1.2", features = ["use-std"] }
 syntect = { version = "5.3", default-features = false, features = [
-	"default-fancy",
+	"parsing",
+	"plist-load",
+	"regex-fancy",
+	"yaml-load",
 ] }
