@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 postcard  = "1.2"
-theme-set = { version = "*", path = "../theme-set" }
+theme-set = { version = "0.1", path = "../theme-set" }
 
 [build-dependencies]
 postcard = { version = "1.2", features = ["use-std"] }
@@ -16,4 +16,4 @@ syntect = { version = "5.3", default-features = false, features = [
 	"regex-fancy",
 	"yaml-load",
 ] }
-theme-set = { version = "*", path = "../theme-set" }
+theme-set = { version = "0.1", path = "../theme-set" }

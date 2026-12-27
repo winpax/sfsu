@@ -136,7 +136,7 @@ syntect = { version = "5.3", default-features = false, features = [
 	"regex-fancy",
 ] }
 termbg = "0.6"
-themes = { version = "*", path = "crates/themes" }
+themes = { version = "0.1", path = "crates/themes" }
 thiserror = "2.0"
 tokio = { version = "1.55", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"], optional = true }
@@ -164,7 +164,7 @@ tokio = { version = "1.37", features = [
 url = "2.5"
 
 [build-dependencies]
-contribs = { version = "*", path = "crates/contribs" }
+contribs = { version = "0.1", path = "crates/contribs" }
 dotenvy = { version = "0.15", git = "https://github.com/allan2/dotenvy.git", features = [
 	"macros",
 ] }
