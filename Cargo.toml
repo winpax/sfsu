@@ -165,7 +165,6 @@ url = "2.5"
 
 [build-dependencies]
 contribs = { version = "*", path = "crates/contribs" }
-dotenv = "0.15"
 dotenvy = { version = "0.15", git = "https://github.com/allan2/dotenvy.git", features = [
 	"macros",
 ] }
