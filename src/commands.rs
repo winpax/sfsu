@@ -8,7 +8,7 @@ mod depends;
 mod describe;
 mod export;
 mod hook;
-#[cfg(not(feature = "v2"))]
+#[cfg(not(feature = "breaking"))]
 mod outdated;
 mod search;
 mod status;
@@ -136,32 +136,32 @@ impl<T: Command> CommandRunner for T {}
 #[stripped_meta(derive(Debug, Copy, Clone, quork::macros::ListVariants, PartialEq, Eq))]
 pub enum Commands {
     App(app::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Cat(app::cat::Args),
     Cleanup(app::cleanup::Args),
-    #[cfg(all(feature = "download", not(feature = "v2")))]
+    #[cfg(all(feature = "download", not(feature = "breaking")))]
     Download(app::download::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Home(app::home::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Info(app::info::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     List(app::list::Args),
 
     #[stripped(ignore)]
     Hook(hook::Args),
 
     Search(search::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     UnusedBuckets(bucket::unused::Args),
     Bucket(bucket::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Describe(describe::Args),
-    #[cfg(not(feature = "v2"))]
+    #[cfg(not(feature = "breaking"))]
     Outdated(outdated::Args),
     Depends(depends::Args),
     Status(status::Args),
-    #[cfg_attr(not(feature = "v2"), stripped(ignore))]
+    #[cfg_attr(not(feature = "breaking"), stripped(ignore))]
     Update(update::ArgsWrapper),
     Export(export::Args),
     Checkup(checkup::Args),
@@ -180,25 +180,25 @@ impl Runnable for Commands {
     async fn run(self, ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<()> {
         match self {
             Commands::App(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Cat(args) => args.run(ctx).await,
             Commands::Cleanup(args) => args.run(ctx).await,
-            #[cfg(all(feature = "download", not(feature = "v2")))]
+            #[cfg(all(feature = "download", not(feature = "breaking")))]
             Commands::Download(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Home(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Info(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::List(args) => args.run(ctx).await,
             Commands::Hook(args) => args.run(ctx).await,
             Commands::Search(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::UnusedBuckets(args) => args.run(ctx).await,
             Commands::Bucket(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Describe(args) => args.run(ctx).await,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Outdated(args) => args.run(ctx).await,
             Commands::Depends(args) => args.run(ctx).await,
             Commands::Status(args) => args.run(ctx).await,
@@ -219,24 +219,24 @@ impl CommandHooks {
     pub const fn command<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Cat => "app cat",
             CommandHooks::Cleanup => "app cleanup",
-            #[cfg(all(feature = "download", not(feature = "v2")))]
+            #[cfg(all(feature = "download", not(feature = "breaking")))]
             CommandHooks::Download => "app download",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Home => "app home",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Info => "app info",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::List => "app list",
             CommandHooks::Search => "search",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::UnusedBuckets => "unused-buckets",
             CommandHooks::Bucket => "bucket",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Describe => "describe",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Outdated => "outdated",
             CommandHooks::Depends => "depends",
             CommandHooks::Status => "status",
@@ -244,7 +244,7 @@ impl CommandHooks {
             CommandHooks::Checkup => "checkup",
             CommandHooks::Cache => "cache",
             CommandHooks::Scan => "scan",
-            #[cfg(feature = "v2")]
+            #[cfg(feature = "breaking")]
             CommandHooks::Update => "update",
         }
     }
@@ -253,24 +253,24 @@ impl CommandHooks {
     pub const fn hook<'a>(self) -> &'a str {
         match self {
             CommandHooks::App => "app",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Cat => "cat",
             CommandHooks::Cleanup => "cleanup",
-            #[cfg(all(feature = "download", not(feature = "v2")))]
+            #[cfg(all(feature = "download", not(feature = "breaking")))]
             CommandHooks::Download => "download",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Home => "home",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Info => "info",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::List => "list",
             CommandHooks::Search => "search",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::UnusedBuckets => "unused-buckets",
             CommandHooks::Bucket => "bucket",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Describe => "describe",
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Outdated => "outdated",
             CommandHooks::Depends => "depends",
             CommandHooks::Status => "status",
@@ -278,7 +278,7 @@ impl CommandHooks {
             CommandHooks::Checkup => "checkup",
             CommandHooks::Cache => "cache",
             CommandHooks::Scan => "virustotal",
-            #[cfg(feature = "v2")]
+            #[cfg(feature = "breaking")]
             CommandHooks::Update => "update",
         }
     }
@@ -288,24 +288,24 @@ impl From<String> for CommandHooks {
     fn from(string: String) -> Self {
         match string.as_str() {
             "app" => CommandHooks::App,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "cat" => CommandHooks::Cat,
             "cleanup" => CommandHooks::Cleanup,
-            #[cfg(all(feature = "download", not(feature = "v2")))]
+            #[cfg(all(feature = "download", not(feature = "breaking")))]
             "download" => CommandHooks::Download,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "home" => CommandHooks::Home,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "info" => CommandHooks::Info,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "list" => CommandHooks::List,
             "search" => CommandHooks::Search,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "unused-buckets" => CommandHooks::UnusedBuckets,
             "bucket" => CommandHooks::Bucket,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "describe" => CommandHooks::Describe,
-            #[cfg(not(feature = "v2"))]
+            #[cfg(not(feature = "breaking"))]
             "outdated" => CommandHooks::Outdated,
             "depends" => CommandHooks::Depends,
             "status" => CommandHooks::Status,
@@ -313,7 +313,7 @@ impl From<String> for CommandHooks {
             "checkup" => CommandHooks::Checkup,
             "cache" => CommandHooks::Cache,
             "virustotal" => CommandHooks::Scan,
-            #[cfg(feature = "v2")]
+            #[cfg(feature = "breaking")]
             "update" => CommandHooks::Update,
             _ => panic!("Invalid command name: {string}"),
         }

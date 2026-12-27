@@ -116,7 +116,7 @@ impl Display for PatternMatcher {
     }
 }
 
-#[cfg(not(feature = "v2"))]
+#[cfg(not(feature = "breaking"))]
 impl FromStr for PatternMatcher {
     type Err = anyhow::Error;
 
@@ -131,7 +131,7 @@ impl FromStr for PatternMatcher {
     }
 }
 
-#[cfg(feature = "v2")]
+#[cfg(feature = "breaking")]
 impl FromStr for PatternMatcher {
     type Err = anyhow::Error;
 

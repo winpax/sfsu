@@ -53,7 +53,7 @@ manifest-hashes = [
 	"urlencoding",
 ]
 # Changes that fundamentally change the API are locked behind this feature flag
-v2 = []
+breaking = []
 
 [dependencies]
 anyhow = "1.0"
