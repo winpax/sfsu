@@ -90,14 +90,9 @@ unmaintained = "none"
 [licenses]
 allow = [
     "Apache-2.0",
-    "BSD-2-Clause",
-    "BSD-3-Clause",
     "MIT",
-    "MIT-0",
-    "Zlib",
-    "MPL-2.0",
-    "LGPL-3.0",
     "Unicode-3.0",
+    "Zlib",
     # "WTFPL",
     #"Apache-2.0 WITH LLVM-exception",
 ] # List of explicitly allowed licenses
