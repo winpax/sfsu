@@ -1,11 +1,19 @@
-use std::path::Path;
-
-use syntect::{
-    dumps::{dump_to_file, dump_to_uncompressed_file},
-    highlighting::ThemeSet,
+use std::{
+    fs::{File, OpenOptions},
+    path::Path,
 };
 
+use syntect::highlighting::ThemeSet;
+
 const INCLUDED_THEMES: &[&str] = &["Catppuccin Mocha", "Catppuccin Latte"];
+
+fn open_dump(path: impl AsRef<Path>) -> std::io::Result<File> {
+    OpenOptions::new()
+        .create(true)
+        .truncate(true)
+        .write(true)
+        .open(path)
+}
 
 fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>> {
     let mut theme_set =
@@ -18,8 +26,14 @@ fn dump_themes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error>>
         }
     }
 
-    println!("Loaded {} themes", theme_set.themes.len());
-    dump_to_file(&theme_set, path).expect("failed to dump theme set");
+    let theme_count = theme_set.themes.len();
+    println!("Loaded {theme_count} themes");
+    if theme_count == 0 {
+        println!("cargo::error=Missing themes. Check that submodules have been initialised")
+    }
+    let output = open_dump(path)?;
+
+    postcard::to_io(&theme_set, output)?;
     Ok(())
 }
 
@@ -28,8 +42,18 @@ fn dump_syntaxes(path: impl AsRef<Path>) -> Result<(), Box<dyn std::error::Error
     ssb.add_from_folder("assets/syntax", true).unwrap();
     let syntax_set = ssb.build();
 
-    println!("Loaded {} syntaxes", syntax_set.syntaxes().len());
-    dump_to_uncompressed_file(&syntax_set, path).expect("failed to dump syntax set");
+    let syntax_count = syntax_set.syntaxes().len();
+    println!("Loaded {syntax_count} syntaxes");
+    if syntax_count == 0 {
+        println!("cargo::error=Missing syntax definitions")
+    }
+    if syntax_set.find_syntax_by_extension("json").is_none() {
+        println!("cargo::error=Missing JSON syntax definition")
+    }
+
+    let output = open_dump(path)?;
+    postcard::to_io(&syntax_set, output)?;
+
     Ok(())
 }
 
