@@ -2,7 +2,10 @@
 
 use std::fmt::Display;
 
-use chrono::{DateTime, FixedOffset};
+use jiff::{
+    Timestamp, ZonedDateTime,
+    tz::{Offset, TimeZone},
+};
 
 #[derive(Clone, PartialEq, Eq)]
 /// A wrapper around a git signature that supports git2 and gitoxide
@@ -103,22 +106,16 @@ impl From<gix::date::Time> for Time {
 }
 
 impl Time {
-    #[must_use]
     /// Get the time as a datetime
-    pub fn to_datetime(&self) -> Option<DateTime<FixedOffset>> {
+    pub fn to_zoned_datetime(&self) -> Result<ZonedDateTime, jiff::Error> {
         match self {
-            Time::Git2(time) => {
-                let utc_time = DateTime::from_timestamp(time.seconds(), 0)?;
-                let offset = FixedOffset::east_opt(time.offset_minutes() * 60)?;
+            Time::Git2(time) => Ok({
+                let timestamp = Timestamp::from_second(time.seconds())?;
 
-                Some(utc_time.with_timezone(&offset))
-            }
-            Time::Gitoxide(time) => {
-                let utc_time = DateTime::from_timestamp(time.seconds, 0)?;
-                let offset = FixedOffset::east_opt(time.offset)?;
-
-                Some(utc_time.with_timezone(&offset))
-            }
+                let offset_seconds = time.offset_minutes() * 60;
+                timestamp.to_zoned_datetime(TimeZone::fixed(Offset::from_seconds(offset_seconds)?))
+            }),
+            Time::Gitoxide(time) => Ok(time.to_zoned_datetime()?),
         }
     }
 }

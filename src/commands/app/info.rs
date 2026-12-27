@@ -1,5 +1,6 @@
 use clap::Parser;
 use itertools::Itertools;
+use jiff::tz::TimeZone;
 
 use crate::{
     Architecture,
@@ -113,7 +114,7 @@ impl Args {
             match manifest.last_updated_info(ctx) {
                 Ok((updated_at, updated_by)) => (
                     updated_at
-                        .map(|time| time.with_timezone(&chrono::Local))
+                        .map(|time| time.with_time_zone(TimeZone::system()))
                         .map(NicerTime::from),
                     updated_by,
                 ),

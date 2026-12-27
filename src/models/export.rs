@@ -1,14 +1,14 @@
 //! Package export data
 
-use chrono::{DateTime, Local, SecondsFormat};
+use jiff::{
+    Timestamp,
+    tz::{Offset, TimeZone},
+};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    buckets::{Bucket as SfsuBucket, Error as BucketError},
-    config,
-    contexts::ScoopContext,
-    git,
+    buckets::Bucket as SfsuBucket, config, contexts::ScoopContext, git,
     packages::Error as PackageError,
 };
 
@@ -86,7 +86,7 @@ impl From<Info> for App {
         Self {
             name: info.name,
             source: info.source,
-            updated: info.updated.to_rfc3339_opts(SecondsFormat::Micros, false),
+            updated: info.updated.timestamp().to_string(),
             version: info.version,
             info: info.notes,
         }
@@ -106,13 +106,12 @@ impl TryFrom<SfsuBucket> for Bucket {
             let latest_commit = repo.latest_commit()?;
             let time = latest_commit.time().map_err(git::Error::from)?;
             let secs = time.seconds;
-            // let offset = time.offset_minutes() * 60;
+            let offset_secs = time.offset;
 
-            let utc_time = DateTime::from_timestamp(secs, 0).ok_or(BucketError::InvalidTime)?;
-
-            // let offset = FixedOffset::east_opt(offset).ok_or(BucketError::InvalidTimeZone)?;
-
-            utc_time.with_timezone(&Local).to_rfc3339()
+            let utc_time = Timestamp::from_second(secs)?;
+            let offset = Offset::from_seconds(offset_secs)?;
+            let zoned = utc_time.to_zoned_datetime(TimeZone::fixed(offset));
+            zoned.to_string()
         };
 
         Ok(Self {

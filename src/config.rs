@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use jiff::ZonedDateTime;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use serde_with::skip_serializing_none;
@@ -178,7 +179,7 @@ impl Scoop {
 
     /// Update the last time the scoop was updated
     pub fn update_last_update_time(&mut self) {
-        let date_time = chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, false);
+        let date_time = ZonedDateTime::now().timestamp().to_string();
 
         self.last_update = Some(date_time.clone());
     }

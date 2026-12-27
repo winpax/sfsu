@@ -3,12 +3,11 @@ use crate::{
     packages::{CreateManifest, InstallManifest, Manifest, metadata},
 };
 use anyhow::Context;
-use chrono::{DateTime, Local};
+use jiff::{Timestamp, tz::TimeZone};
 use quork::traits::truthy::ContainsTruth;
 use rayon::prelude::*;
 use serde::Serialize;
 use std::path::Path;
-use std::time::UNIX_EPOCH;
 
 use crate::wrappers::time::NicerTime;
 
@@ -22,7 +21,7 @@ pub struct Info {
     /// The package's source (eg. bucket name)
     pub source: String,
     /// The last time the package was updated
-    pub updated: NicerTime<Local>,
+    pub updated: NicerTime,
     /// The package's notes
     pub notes: String,
 }
@@ -81,20 +80,16 @@ impl Info {
             };
 
         let updated_time = {
-            let updated = {
-                let updated_sys = if install_manifest_broken {
-                    path.metadata()?.modified()?
-                } else {
-                    install_manifest_path.metadata()?.modified()?
-                };
-
-                updated_sys.duration_since(UNIX_EPOCH)?.as_secs()
+            let updated = if install_manifest_broken {
+                path.metadata()?.modified()?
+            } else {
+                install_manifest_path.metadata()?.modified()?
             };
 
             #[allow(clippy::cast_possible_wrap)]
-            DateTime::from_timestamp(updated as i64, 0)
+            Timestamp::try_from(updated)
                 .expect("invalid or out-of-range datetime")
-                .with_timezone(&Local)
+                .to_zoned_datetime(TimeZone::system())
         };
 
         let (manifest_broken, manifest) =

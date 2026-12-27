@@ -1,6 +1,5 @@
 use crate::{buckets::Bucket, contexts::ScoopContext};
 use anyhow::Context;
-use chrono::FixedOffset;
 use clap::Parser;
 use rayon::prelude::*;
 use serde::Serialize;
@@ -18,7 +17,7 @@ pub struct Args {
 struct BucketInfo {
     name: String,
     source: String,
-    updated: NicerTime<FixedOffset>,
+    updated: NicerTime,
     manifests: usize,
 }
 
@@ -31,7 +30,7 @@ impl BucketInfo {
             let latest_commit = repo.latest_commit()?;
             let time = crate::git::parity::Time::from(latest_commit.time()?);
 
-            time.to_datetime().context("invalid time")?
+            time.to_zoned_datetime().context("invalid time")?
         };
 
         Ok(Self {
