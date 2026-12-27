@@ -1,7 +1,6 @@
 use std::{error::Error, fs::File, io::Write, path::PathBuf};
 
 use contribs::contributors::Contributors;
-use dotenv::dotenv;
 
 #[path = "build/mod.rs"]
 mod build;
@@ -10,10 +9,8 @@ use build::tools::{colours::Colours, lock::Lockfile, version::SprinklesVersion};
 
 const WIN_MANIFEST: &str = include_str!("./sfsu.exe.manifest");
 
+#[dotenvy::load(required = false)]
 fn get_contributors((owner, repo): (&str, &str)) -> Result<String, Box<dyn Error>> {
-    // Try and load dotenv file
-    _ = dotenv();
-
     if let Ok(api_key) = std::env::var("CONTRIBUTORS_TOKEN") {
         let contributors = Contributors::new(api_key, owner.into(), repo.into())?;
         let contributors = tokio::runtime::Runtime::new()?
