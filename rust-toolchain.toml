@@ -3,7 +3,7 @@ channel = "nightly-2026-12-26"
 components = ["clippy", "rust-src", "rustfmt"]
 profile = "minimal"
 targets = [
-	"aarch64-pc-windows-msvc",
-	"i686-pc-windows-msvc",
-	"x86_64-pc-windows-msvc",
+	"aarch64-pc-windows-gnullvm",
+	"i686-pc-windows-gnullvm",
+	"x86_64-pc-windows-gnullvm",
 ]
