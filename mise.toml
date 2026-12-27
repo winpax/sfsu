@@ -24,9 +24,9 @@ flag "--beta" help="Build with the beta feature enabled" env="BETA_BUILD"
 
 [tasks."release:all"]
 run = [
-	{ task = "release --arch aarch64" },
-	{ task = "release --arch i686" },
-	{ task = "release --arch x86_64" },
+	{ task = "release --target aarch64-pc-windows-gnullvm" },
+	{ task = "release --target i686-pc-windows-gnullvm" },
+	{ task = "release --target x86_64-pc-windows-gnullvm" },
 ]
 usage = '''
 flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
