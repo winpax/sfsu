@@ -1,10 +1,10 @@
 [unstable]
-build-std = ["core", "alloc", "std"]
+build-std           = ["alloc", "core", "std"]
 feature-unification = true
-mtime-on-use = true
+mtime-on-use        = true
 
 [build]
-rustflags = ["-Zthreads=8", "-Zshare-generics=y"]
+rustflags = ["-Zshare-generics=y", "-Zthreads=8"]
 
 [resolver]
 feature-unification = "workspace"

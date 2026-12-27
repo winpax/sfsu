@@ -4,11 +4,8 @@ name    = "themes"
 version = "0.1.0"
 
 [dependencies]
-postcard = "1.2"
-syntect = { version = "5.3", default-features = false, features = [
-	"parsing",
-	"regex-fancy",
-] }
+postcard  = "1.2"
+theme-set = { version = "*", path = "../theme-set" }
 
 [build-dependencies]
 postcard = { version = "1.2", features = ["use-std"] }
