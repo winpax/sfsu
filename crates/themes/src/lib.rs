@@ -1,5 +1,4 @@
 use syntect::{
-    dumps,
     highlighting::{Theme, ThemeSet},
     parsing::{SyntaxReference, SyntaxSet},
 };
@@ -7,7 +6,7 @@ use syntect::{
 const TS_DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/themes.bin"));
 const SS_DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/syntaxes.bin"));
 
-pub use bincode::Result;
+pub use postcard::Result;
 
 pub struct Sets {
     pub themes: ThemeSet,
@@ -16,8 +15,8 @@ pub struct Sets {
 
 impl Sets {
     pub fn load() -> Result<Self> {
-        let ts: ThemeSet = dumps::from_binary(TS_DATA);
-        let ps: SyntaxSet = dumps::from_uncompressed_data(SS_DATA)?;
+        let ts: ThemeSet = postcard::from_bytes(TS_DATA)?;
+        let ps: SyntaxSet = postcard::from_bytes(SS_DATA)?;
 
         Ok(Self {
             themes: ts,
@@ -35,5 +34,19 @@ impl Sets {
 
     pub fn get_json(&self) -> &SyntaxReference {
         self.syntax.find_syntax_by_extension("json").unwrap()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Sets;
+
+    #[test]
+    fn test_load_themes() {
+        let themes = Sets::load().expect("themes loaded");
+
+        let _light = themes.get_light_theme();
+        let _dark = themes.get_dark_theme();
+        let _json = themes.get_json();
     }
 }
