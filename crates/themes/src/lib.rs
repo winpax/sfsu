@@ -1,4 +1,4 @@
-const SETS_DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sets.bin"));
+pub const SETS_DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sets.bin"));
 
 pub use postcard::Result;
 use theme_set::Sets;
