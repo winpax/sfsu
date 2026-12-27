@@ -71,7 +71,7 @@ impl super::Command for Args {
         };
 
         if COLOR_ENABLED.load(Ordering::Relaxed) {
-            let theme_data = themes::Sets::load()?;
+            let theme_data = themes::load_sets()?;
             let theme = if self.theme.is_light() {
                 theme_data.get_light_theme()
             } else {
