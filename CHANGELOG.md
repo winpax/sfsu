@@ -12,7 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Added light theme to `sfsu cat` (Catppuccin Latte)
-- Compile against native Windows tls
 - Removed use of unmaintained `bincode` crate
 - Removed use of unmaintained `chrono` crate
 
