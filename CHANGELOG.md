@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.18.4]
+## [0.118.4]
 
 ### Changed
 
@@ -229,8 +229,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For older version's changelogs, see the [releases](https://github.com/winpax/sfsu/releases) page.
 
-[Unreleased]: https://github.com/winpax/sfsu/compare/v1.18.4...HEAD
-[1.18.4]: https://github.com/winpax/sfsu/releases/tag/v1.18.4
+[Unreleased]: https://github.com/winpax/sfsu/compare/v0.118.4...HEAD
+[0.118.4]: https://github.com/winpax/sfsu/releases/tag/v0.118.4
 [1.18.3]: https://github.com/winpax/sfsu/releases/tag/v1.18.3
 [1.18.2]: https://github.com/winpax/sfsu/releases/tag/v1.18.2
 [1.18.1]: https://github.com/winpax/sfsu/releases/tag/v1.18.1
