@@ -5310,11 +5310,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "theme-set"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_derive",
+ "syntect",
+]
+
+[[package]]
 name = "themes"
 version = "0.1.0"
 dependencies = [
  "postcard",
  "syntect",
+ "theme-set",
 ]
 
 [[package]]

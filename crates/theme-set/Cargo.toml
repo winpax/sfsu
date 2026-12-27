@@ -1,0 +1,9 @@
+[package]
+edition = "2024"
+name    = "theme-set"
+version = "0.1.0"
+
+[dependencies]
+serde        = { version = "1.0", default-features = false }
+serde_derive = { version = "1.0", default-features = false }
+syntect      = { version = "5.3", default-features = false, features = ["parsing"] }
