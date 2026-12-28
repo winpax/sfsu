@@ -20,7 +20,7 @@ pub enum Reference {
     Name(String),
     /// Manifest reference from path
     File(PathBuf),
-    #[cfg(feature = "manifest-hashes")]
+
     /// Manifest reference from url
     Url(url::Url),
 }
@@ -45,7 +45,7 @@ impl fmt::Display for Reference {
                 let name = package::Reference::from(self.clone()).name().unwrap();
                 write!(f, "{name}")
             }
-            #[cfg(feature = "manifest-hashes")]
+
             Reference::Url(url) => write!(f, "{url}"),
         }
     }
@@ -55,7 +55,7 @@ impl FromStr for Reference {
     type Err = Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        #[cfg(feature = "manifest-hashes")]
+
         if let Ok(url) = url::Url::parse(s) {
             return Ok(Self::Url(url));
         }

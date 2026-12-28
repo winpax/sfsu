@@ -17,10 +17,9 @@ use crate::{
     buckets::{self, Bucket},
     contexts::ScoopContext,
     git::{self, Repo, parity::Signature},
-    matching::PatternMatcher,
+    matching::Matcher,
 };
 
-#[cfg(feature = "manifest-hashes")]
 use crate::{
     hash::{
         self,
@@ -185,7 +184,7 @@ pub enum Error {
     MissingGitOutput,
     #[error("Missing local manifest for package")]
     MissingLocalManifest,
-    #[cfg(feature = "manifest-hashes")]
+
     #[error("Could not get hash for app: {0}")]
     Hash(#[from] hash::Error),
     #[error("Manifest does not have `autoupdate` field")]
@@ -260,7 +259,7 @@ impl SearchMode {
     /// Check if the search mode matches both names and binaries
     ///
     /// Checks name first to avoid unnecessary binary checks
-    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &PatternMatcher) -> bool {
+    pub fn eager_name_matches(self, manifest_name: &str, search_regex: &Matcher) -> bool {
         if self.only_match_names() && search_regex.is_match(manifest_name) {
             return true;
         }
@@ -444,11 +443,7 @@ impl Manifest {
 
     #[must_use]
     /// Check if the manifest binaries matche the given regex
-    pub fn binary_matches(
-        &self,
-        regex: &PatternMatcher,
-        arch: Architecture,
-    ) -> Option<Vec<String>> {
+    pub fn binary_matches(&self, regex: &Matcher, arch: Architecture) -> Option<Vec<String>> {
         match self
             .architecture
             .as_ref()
@@ -535,7 +530,6 @@ impl Manifest {
         // }
     }
 
-    #[cfg(feature = "manifest-hashes")]
     fn get_new_urls(&self, autoupdate: &AutoupdateConfig) -> Option<SingleOrArray<String>> {
         use crate::hash::substitutions::Substitute;
 
@@ -557,7 +551,6 @@ impl Manifest {
         }
     }
 
-    #[cfg(feature = "manifest-hashes")]
     /// Set the manifest version and get the hash for the manifest
     ///
     /// # Errors
@@ -890,7 +883,7 @@ impl MergeDefaults for Option<&ManifestArchitecture> {
             bin: config.bin.or(default.bin),
             checkver: config.checkver.or(default.checkver),
             extract_dir: config.extract_dir.or(default.extract_dir),
-            #[cfg(feature = "manifest-hashes")]
+
             hash: config.hash.or(default.hash),
             installer: config.installer.or(default.installer),
             msi: config.msi.or(default.msi),

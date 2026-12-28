@@ -1,6 +1,5 @@
 pub mod cat;
 pub mod cleanup;
-#[cfg(feature = "download")]
 pub mod download;
 pub mod home;
 pub mod info;
@@ -17,7 +16,6 @@ use super::{Command, CommandRunner, Runnable};
 pub enum Commands {
     Cat(cat::Args),
     Cleanup(cleanup::Args),
-    #[cfg(feature = "download")]
     Download(download::Args),
     Home(home::Args),
     Info(info::Args),
@@ -33,7 +31,6 @@ impl Runnable for Commands {
         match self {
             Commands::Cat(args) => args.run(ctx).await,
             Commands::Cleanup(args) => args.run(ctx).await,
-            #[cfg(feature = "download")]
             Commands::Download(args) => args.run(ctx).await,
             Commands::Home(args) => args.run(ctx).await,
             Commands::Info(args) => args.run(ctx).await,

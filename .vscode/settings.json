@@ -2,5 +2,6 @@
   "rust-analyzer.showUnlinkedFileNotification": false,
   "rust-analyzer.cargo.features": [
     "quork/all"
-  ]
+  ],
+  "cortex-debug.variableUseNaturalFormat": false
 }

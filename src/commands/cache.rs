@@ -11,7 +11,7 @@ use tokio::task::JoinSet;
 mod list;
 mod remove;
 
-use crate::{abandon, commands::CommandRunner, matching::PatternMatcher, wrappers::sizes::Size};
+use crate::{abandon, commands::CommandRunner, matching::Matcher, wrappers::sizes::Size};
 
 use super::Runnable;
 
@@ -33,7 +33,7 @@ enum CacheEntry {
 impl CacheEntry {
     pub async fn match_paths(
         ctx: &impl ScoopContext,
-        patterns: &[PatternMatcher],
+        patterns: &[Matcher],
     ) -> anyhow::Result<Vec<Self>> {
         let cache_path = ctx.cache_path();
 
@@ -150,7 +150,7 @@ pub struct Args {
         help = "Glob or Regex pattern(s) for apps to show cache entries for",
         default_value = ".*?"
     )]
-    apps: Vec<PatternMatcher>,
+    apps: Vec<Matcher>,
 
     #[clap(from_global)]
     json: bool,

@@ -9,8 +9,10 @@ use crate::{
     requests::USER_AGENT,
 };
 use anyhow::Context;
+use caching::providers::{CacheProvider, disk::DiskCache};
 use clap::{Parser, ValueEnum};
 use rayon::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     calm_panic::CalmUnwrap,
@@ -78,16 +80,29 @@ impl StrippedManifest {
     }
 }
 
-/// Value should be a `Root` object
-fn extract_info(value: &serde_json::Value) -> anyhow::Result<(u64, u64)> {
-    let stats = &value["data"]["attributes"]["last_analysis_stats"];
-    let detected = stats["malicious"].as_u64().context("no malicious")?
-        + stats["suspicious"].as_u64().context("no suspicious")?;
-    let total = detected + stats["undetected"].as_u64().context("no undetected")?;
-
-    Ok((detected, total))
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+struct VirustotalResult {
+    detected: u64,
+    total: u64,
 }
 
+impl VirustotalResult {
+    /// Value should be a `Root` object
+    fn extract_info(value: &serde_json::Value) -> anyhow::Result<Self> {
+        let stats = &value["data"]["attributes"]["last_analysis_stats"];
+        let detected = stats["malicious"].as_u64().context("no malicious")?
+            + stats["suspicious"].as_u64().context("no suspicious")?;
+        let total = detected + stats["undetected"].as_u64().context("no undetected")?;
+
+        Ok(VirustotalResult { detected, total })
+    }
+
+    fn to_status(self) -> Status {
+        Status::from_stats(self.detected, self.total)
+    }
+}
+
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, Parser)]
 /// Scan a file with `VirusTotal`
 pub struct Args {
@@ -118,6 +133,9 @@ pub struct Args {
 
     #[clap(from_global)]
     json: bool,
+
+    #[clap(short = 'C', long = "no_cache", help = "Avoid using cached results from virustotal", action = clap::ArgAction::SetFalse)]
+    cache: bool,
 }
 
 impl super::Command for Args {
@@ -161,6 +179,13 @@ impl super::Command for Args {
 
         let rate_limiter = RateLimiter::new(4, Duration::from_secs(5));
 
+        let cache = (self.cache)
+            .then(|| {
+                DiskCache::<VirustotalResult>::new(None, "sfsu-virustotal-cache")
+                    .context("Missing cache directory")
+            })
+            .transpose()?;
+
         let matches = manifests
             .into_iter()
             .filter_map(|manifest| {
@@ -184,87 +209,106 @@ impl super::Command for Args {
                 let client = client.clone();
                 let pb = pb.clone();
                 let rate_limiter = rate_limiter.clone();
+                let cache = cache.clone();
                 async move {
-                    rate_limiter.wait().await;
-
-                    let result = match search_type {
-                        SearchType::FileHash(hash) => {
-                            let result = client.file_info(&hash.to_string()).await.recoverable();
-
-                            match result {
-                                Some(result) => serde_json::to_value(result?)?,
-                                _ => {
-                                    return anyhow::Ok((manifest, None));
-                                }
-                            }
-                        }
-                        SearchType::Url(url) => {
-                            let result = client.url_info(&url).await.recoverable();
-
-                            match result {
-                                Some(result) => serde_json::to_value(result?)?,
-                                None => return anyhow::Ok((manifest, None)),
-                            }
-                        }
+                    let key: &str = match search_type {
+                        SearchType::FileHash(ref hash) => &hash.to_string(),
+                        SearchType::Url(ref url) => url,
+                    };
+                    let cache_match = if let Some(ref cache) = cache {
+                        cache.has_key(key)?
+                    } else {
+                        false
                     };
 
-                    let (detected, total) = extract_info(&serde_json::to_value(result)?)?;
+                    let status_info = if let Some(ref cache) = cache
+                        && cache_match
+                    {
+                        cache.get(key)?
+                    } else {
+                        rate_limiter.wait().await;
+
+                        let result = match search_type {
+                            SearchType::FileHash(ref hash) => {
+                                let result =
+                                    client.file_info(&hash.to_string()).await.recoverable();
+
+                                match result {
+                                    Some(result) => serde_json::to_value(result?)?,
+                                    _ => {
+                                        return anyhow::Ok((manifest, None));
+                                    }
+                                }
+                            }
+                            SearchType::Url(ref url) => {
+                                let result = client.url_info(url).await.recoverable();
+
+                                match result {
+                                    Some(result) => serde_json::to_value(result?)?,
+                                    None => return anyhow::Ok((manifest, None)),
+                                }
+                            }
+                        };
+
+                        let result = VirustotalResult::extract_info(&result)?;
+
+                        if let Some(ref cache) = cache {
+                            cache.set(key, result)?;
+                        }
+
+                        result
+                    };
 
                     pb.inc(1);
 
-                    anyhow::Ok((
-                        manifest,
-                        Some((Status::from_stats(detected, total), detected, total)),
-                    ))
+                    anyhow::Ok((manifest, Some((status_info.to_status(), status_info))))
                 }
             });
 
-        let matches = futures::future::try_join_all(matches).await?;
+        let matches: Vec<(StrippedManifest, Option<(Status, VirustotalResult)>)> =
+            futures::future::try_join_all(matches).await?;
 
-        for (manifest, result) in matches {
-            if let Some((file_status, detected, total)) = result {
-                self.handle_output(manifest, file_status, detected, total)?;
-            } else {
-                eprintln!(
-                    "Error while getting info for {}. Try again later.",
-                    manifest.name
-                );
-            }
-        }
+        self.handle_matches(matches)?;
 
         Ok(())
     }
 }
 
 impl Args {
-    fn handle_output(
+    fn handle_matches(
         &self,
-        manifest: StrippedManifest,
-        file_status: Status,
-        detected: u64,
-        total: u64,
+        matches: Vec<(StrippedManifest, Option<(Status, VirustotalResult)>)>,
     ) -> std::fmt::Result {
-        if let Some(filter) = self.filter
-            && file_status <= filter
-        {
-            return Ok(());
-        }
+        for (manifest, result) in matches {
+            if let Some((file_status, status_info)) = result {
+                let this = &self;
+                let detected = status_info.detected;
+                let total = status_info.total;
+                if let Some(filter) = this.filter
+                    && file_status <= filter
+                {
+                    return Ok(());
+                }
+                let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name);
+                if let SearchType::FileHash(hash) = manifest.search_type {
+                    use std::fmt::Write;
 
-        let mut info = format!("{}/{}: {detected}/{total}", manifest.bucket, manifest.name);
-
-        if let SearchType::FileHash(hash) = manifest.search_type {
-            use std::fmt::Write;
-
-            write!(
-                info,
-                ". See more at https://www.virustotal.com/gui/url/{hash}"
-            )?;
-        }
-
-        match file_status {
-            Status::Malicious => eprintln_red!("{info}"),
-            Status::Suspicious => eprintln_yellow!("{info}"),
-            Status::Undetected => eprintln_green!("{info}"),
+                    write!(
+                        info,
+                        ". See more at https://www.virustotal.com/gui/url/{hash}"
+                    )?;
+                }
+                match file_status {
+                    Status::Malicious => eprintln_red!("{info}"),
+                    Status::Suspicious => eprintln_yellow!("{info}"),
+                    Status::Undetected => eprintln_green!("{info}"),
+                }
+            } else {
+                eprintln!(
+                    "Missing virustotal info for {}. Try again later.",
+                    manifest.name
+                );
+            }
         }
 
         Ok(())

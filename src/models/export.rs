@@ -67,7 +67,7 @@ impl Export {
     pub fn load(ctx: &impl ScoopContext<Config = config::Scoop>) -> anyhow::Result<Self> {
         let config = ctx.config().clone();
         let buckets = SfsuBucket::list_all(ctx)?
-            .into_iter()
+            .iter()
             .map(Bucket::try_from)
             .collect::<Result<Vec<_>, _>>()?;
         let mut apps = Info::list_installed(ctx, None)?;
@@ -93,10 +93,10 @@ impl From<Info> for App {
     }
 }
 
-impl TryFrom<SfsuBucket> for Bucket {
+impl TryFrom<&SfsuBucket> for Bucket {
     type Error = PackageError;
 
-    fn try_from(bucket: SfsuBucket) -> Result<Self, Self::Error> {
+    fn try_from(bucket: &SfsuBucket) -> Result<Self, Self::Error> {
         let name = bucket.name();
         let manifests = bucket.manifests()?;
         let source = bucket.source()?;

@@ -90,7 +90,7 @@ impl Reference {
                     path.file_stem()?.to_str().map(ToString::to_string)
                 }
             }
-            #[cfg(feature = "manifest-hashes")]
+
             manifest::Reference::Url(url) => Some(
                 url.path_segments()?
                     .next_back()?
@@ -126,18 +126,13 @@ impl Reference {
     /// - If the bucket is not valid
     /// - If the bucket is not found
     pub async fn manifest(&self, ctx: &impl ScoopContext) -> Result<Manifest, Error> {
-        let mut manifest = if {
-            cfg_if::cfg_if! {
-                if #[cfg(feature = "manifest-hashes")] {
-                    matches!(self.manifest, manifest::Reference::File(_) | manifest::Reference::Url(_))
-                } else {
-                    matches!(self.manifest, manifest::Reference::File(_))
-                }
-            }
-        } {
+        let mut manifest = if matches!(
+            self.manifest,
+            manifest::Reference::File(_) | manifest::Reference::Url(_)
+        ) {
             let mut manifest = match &self.manifest {
                 manifest::Reference::File(path) => Manifest::from_path(path)?,
-                #[cfg(feature = "manifest-hashes")]
+
                 manifest::Reference::Url(url) => {
                     let manifest_string = Client::asynchronous()
                         .get(url.to_string())
@@ -165,7 +160,6 @@ impl Reference {
                 .ok_or(Error::NotFound)?)
         };
 
-        #[cfg(feature = "manifest-hashes")]
         if let Ok(manifest) = manifest.as_mut()
             && let Some(version) = &self.version
         {
@@ -272,7 +266,7 @@ impl Reference {
                 .map(Manifest::from_path)
                 .map(|manifest| async {
                     let mut manifest = manifest?;
-                    #[cfg(feature = "manifest-hashes")]
+
                     if let Some(version) = &self.version {
                         manifest.set_version(ctx, version.clone()).await?;
                     }

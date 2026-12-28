@@ -143,7 +143,7 @@ impl From<SingleOrArray<String>> for PowershellScript {
     }
 }
 
-#[cfg(feature = "manifest-hashes")]
+
 impl crate::hash::substitutions::Substitute for PowershellScript {
     fn substitute(
         &mut self,
