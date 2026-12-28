@@ -3,7 +3,6 @@
 #MISE 	"build --target {{ usage.target }} --profile release",
 #MISE ]
 #USAGE flag "--target <target>" help="Release for the given target triple" default="x86_64-pc-windows-gnullvm"
-#USAGE flag "--beta" help="Release with the beta feature enabled" env="BETA_BUILD"
 
 mkdir -p release
 ARCH=$(echo ${usage_target?} | cut -d- -f1)

@@ -31,4 +31,4 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: jdx/mise-action@v5
       - run: cargo clippy --target x86_64-pc-windows-gnullvm
-      - run: mise run release:all
+      - run: mise run ci

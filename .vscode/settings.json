@@ -1,7 +1,6 @@
 {
   "rust-analyzer.showUnlinkedFileNotification": false,
   "rust-analyzer.cargo.features": [
-    "sfsu/beta",
     "quork/all"
   ]
 }

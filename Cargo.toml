@@ -34,7 +34,6 @@ strip    = "none"
 
 [features]
 # TODO: remove feature flags as they are unused
-beta = []
 contexts = []
 default = ["contexts", "download", "manifest-hashes"]
 download = []
