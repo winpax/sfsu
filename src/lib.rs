@@ -48,7 +48,6 @@ use arch::Architecture;
 use commands::Commands;
 use contexts::{AnyContext, User};
 
-#[cfg(feature = "contexts")]
 use contexts::Global;
 
 mod shadow {
@@ -100,7 +99,6 @@ pub struct Args {
     )]
     pub disable_git: bool,
 
-    #[cfg(feature = "contexts")]
     #[clap(short, long, global = true, help = "Use the global Scoop context")]
     pub global: bool,
 
@@ -123,7 +121,6 @@ pub struct Args {
 
 pub static COLOR_ENABLED: AtomicBool = AtomicBool::new(true);
 
-#[cfg(feature = "contexts")]
 impl TryFrom<&Args> for AnyContext {
     type Error = anyhow::Error;
 

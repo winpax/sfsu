@@ -34,8 +34,7 @@ strip    = "none"
 
 [features]
 # TODO: remove feature flags as they are unused
-contexts = []
-default = ["contexts", "download", "manifest-hashes"]
+default = ["download", "manifest-hashes"]
 download = []
 manifest-hashes = [
 	"base64",

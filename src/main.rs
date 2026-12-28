@@ -26,15 +26,7 @@ async fn main() -> anyhow::Result<()> {
 
     let args = sfsu::Args::parse();
 
-    let ctx: AnyContext = {
-        cfg_if::cfg_if! {
-            if #[cfg(feature = "contexts")] {
-                (&args).try_into()?
-            } else {
-                AnyContext::User(User::new())
-            }
-        }
-    };
+    let ctx: AnyContext = (&args).try_into()?;
 
     // Spawn a task to cleanup logs in the background
     tokio::task::spawn_blocking({
