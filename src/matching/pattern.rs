@@ -118,7 +118,7 @@ impl Display for Matcher {
     }
 }
 
-#[cfg(not(feature = "v2"))]
+#[cfg(not(feature = "breaking"))]
 impl FromStr for Matcher {
     type Err = Error;
 
@@ -133,7 +133,7 @@ impl FromStr for Matcher {
     }
 }
 
-#[cfg(feature = "v2")]
+#[cfg(feature = "breaking")]
 impl FromStr for Matcher {
     type Err = Error;
 
