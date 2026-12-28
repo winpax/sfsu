@@ -33,29 +33,13 @@ inherits = "release"
 strip    = "none"
 
 [features]
-# TODO: remove feature flags as they are unused
-default = ["manifest-hashes"]
-manifest-hashes = [
-	"base64",
-	"digest",
-	"quick-xml",
-	"serde_json_path",
-	"sha1",
-	"sha2",
-	"sxd-document",
-	"sxd-xpath",
-	"tokio-util",
-	"tokio/fs",
-	"url",
-	"urlencoding",
-]
 # Changes that fundamentally change the API are locked behind this feature flag
 breaking = []
 
 [dependencies]
 anyhow = "1.0"
 async_vt3 = { version = "0.8", git = "https://github.com/winpax/vt3.git" }
-base64 = { version = "0.23", optional = true }
+base64 = "0.23"
 blake3 = { version = "1.8", features = ["rayon"] }
 bytes = "1.10"
 caching = { version = "*", features = [
@@ -74,7 +58,7 @@ const_format = "0.2"
 crossterm = "0.29"
 derive_more = { version = "2.0", features = ["as_ref", "deref", "deref_mut"] }
 dialoguer = "0.12"
-digest = { version = "0.11", optional = true }
+digest = "0.11"
 dirs = "7.0"
 dunce = "1.0"
 futures = "0.3"
@@ -105,7 +89,7 @@ prodash = { version = "31", features = [
 	"render-line",
 	"render-line-crossterm",
 ] }
-quick-xml = { version = "0.43", optional = true, features = ["serialize"] }
+quick-xml = { version = "0.43", features = ["serialize"] }
 quork = { version = "0.9", path = "./crates/quork", default-features = false, features = [
 	"macros",
 	"root",
@@ -124,14 +108,14 @@ reqwest = { version = "0.13", features = [
 semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
-serde_json_path = { version = "0.7", optional = true }
+serde_json_path = "0.7"
 serde_with = "3.25"
-sha1 = { version = "0.11", optional = true }
-sha2 = { version = "0.11", optional = true }
+sha1 = "0.11"
+sha2 = "0.11"
 shadow-rs = { version = "2.0", git = "https://github.com/winpax/shadow-rs.git" }
 strum = { version = "0.28", features = ["derive"] }
-sxd-document = { version = "0.3", optional = true }
-sxd-xpath = { version = "0.4", optional = true }
+sxd-document = "0.3"
+sxd-xpath = "0.4"
 syntect = { version = "5.3", default-features = false, features = [
 	"regex-fancy",
 ] }
@@ -139,9 +123,9 @@ termbg = "0.6"
 themes = { version = "0.1", path = "crates/themes" }
 thiserror = "2.0"
 tokio = { version = "1.55", features = ["full"] }
-tokio-util = { version = "0.7", features = ["codec"], optional = true }
-url = { version = "2.5", features = ["serde"], optional = true }
-urlencoding = { version = "2.1", optional = true }
+tokio-util = { version = "0.7", features = ["codec"] }
+url = { version = "2.5", features = ["serde"] }
+urlencoding = "2.1"
 which = "8.0"
 windows = { version = "0.101", features = [
 	"Win32_Storage_FileSystem",
