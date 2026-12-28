@@ -34,8 +34,7 @@ strip    = "none"
 
 [features]
 # TODO: remove feature flags as they are unused
-default = ["download", "manifest-hashes"]
-download = []
+default = ["manifest-hashes"]
 manifest-hashes = [
 	"base64",
 	"digest",

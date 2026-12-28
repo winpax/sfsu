@@ -139,7 +139,7 @@ pub enum Commands {
     #[cfg(not(feature = "breaking"))]
     Cat(app::cat::Args),
     Cleanup(app::cleanup::Args),
-    #[cfg(all(feature = "download", not(feature = "breaking")))]
+    #[cfg(not(feature = "breaking"))]
     Download(app::download::Args),
     #[cfg(not(feature = "breaking"))]
     Home(app::home::Args),
@@ -165,7 +165,6 @@ pub enum Commands {
     Update(update::ArgsWrapper),
     Export(export::Args),
     Checkup(checkup::Args),
-    #[cfg(feature = "download")]
     Cache(cache::Args),
     #[clap(alias = "virustotal")]
     Scan(virustotal::Args),
@@ -183,7 +182,7 @@ impl Runnable for Commands {
             #[cfg(not(feature = "breaking"))]
             Commands::Cat(args) => args.run(ctx).await,
             Commands::Cleanup(args) => args.run(ctx).await,
-            #[cfg(all(feature = "download", not(feature = "breaking")))]
+            #[cfg(not(feature = "breaking"))]
             Commands::Download(args) => args.run(ctx).await,
             #[cfg(not(feature = "breaking"))]
             Commands::Home(args) => args.run(ctx).await,
@@ -222,7 +221,7 @@ impl CommandHooks {
             #[cfg(not(feature = "breaking"))]
             CommandHooks::Cat => "app cat",
             CommandHooks::Cleanup => "app cleanup",
-            #[cfg(all(feature = "download", not(feature = "breaking")))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Download => "app download",
             #[cfg(not(feature = "breaking"))]
             CommandHooks::Home => "app home",
@@ -256,7 +255,7 @@ impl CommandHooks {
             #[cfg(not(feature = "breaking"))]
             CommandHooks::Cat => "cat",
             CommandHooks::Cleanup => "cleanup",
-            #[cfg(all(feature = "download", not(feature = "breaking")))]
+            #[cfg(not(feature = "breaking"))]
             CommandHooks::Download => "download",
             #[cfg(not(feature = "breaking"))]
             CommandHooks::Home => "home",
@@ -291,7 +290,7 @@ impl From<String> for CommandHooks {
             #[cfg(not(feature = "breaking"))]
             "cat" => CommandHooks::Cat,
             "cleanup" => CommandHooks::Cleanup,
-            #[cfg(all(feature = "download", not(feature = "breaking")))]
+            #[cfg(not(feature = "breaking"))]
             "download" => CommandHooks::Download,
             #[cfg(not(feature = "breaking"))]
             "home" => CommandHooks::Home,
