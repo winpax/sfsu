@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - run: sudo apt-get install nasm
       - uses: actions/checkout@v7
         with:
           submodules: recursive
