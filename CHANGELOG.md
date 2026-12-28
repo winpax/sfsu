@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added light theme to `sfsu cat` (Catppuccin Latte)
 - Removed use of unmaintained `bincode` crate
 - Removed use of unmaintained `chrono` crate
+- Move to zero prefixed version (0.118.x)
 
 ## [1.18.3]
 
