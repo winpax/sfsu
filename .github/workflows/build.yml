@@ -53,12 +53,7 @@ jobs:
       #   continue-on-error: true
 
       - name: Build and Package
-        if: ${{ !github.event.release.prerelease }}
         run: mise run release:all
-
-      - name: Beta Build and Package
-        if: ${{ github.event.release.prerelease }}
-        run: mise run release:all --beta
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7
