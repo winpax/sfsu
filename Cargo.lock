@@ -178,7 +178,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "url",
 ]
 
@@ -547,7 +547,7 @@ version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
 dependencies = [
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -643,7 +643,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -975,7 +975,7 @@ version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "71958f69fb2de856c5dd51ac9377e986ca1aa5919f931bf5395a807277f889a0"
 dependencies = [
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -3133,7 +3133,7 @@ dependencies = [
  "jni-sys",
  "log",
  "simd_cesu8",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "windows-link 0.100.0",
 ]
 
@@ -3199,7 +3199,7 @@ checksum = "2ce91890d168e4979e31dd7f1f1f413294031d219d4e33ced1a2c6adda76bb92"
 dependencies = [
  "hashbrown 0.17.2",
  "portable-atomic",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -4151,7 +4151,7 @@ dependencies = [
  "rustc-hash",
  "rustls",
  "socket2",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "tokio",
  "tracing",
  "web-time",
@@ -4174,7 +4174,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "slab",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "tinyvec",
  "tracing",
  "web-time",
@@ -4200,7 +4200,7 @@ version = "0.9.1"
 dependencies = [
  "parking_lot 0.13.0",
  "quork-proc",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "windows-sys 0.101.0",
 ]
 
@@ -4310,7 +4310,7 @@ dependencies = [
  "palette",
  "serde",
  "strum",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "unicode-segmentation",
  "unicode-truncate",
  "unicode-width",
@@ -4424,7 +4424,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
 dependencies = [
  "libredox",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -4833,7 +4833,7 @@ dependencies = [
  "serde_json",
  "serde_json_path_core",
  "serde_json_path_macros",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -4845,7 +4845,7 @@ dependencies = [
  "inventory",
  "serde",
  "serde_json",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -4977,7 +4977,7 @@ dependencies = [
  "syntect",
  "termbg",
  "themes",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "tokio",
  "tokio-util",
  "toml 1.2.3+spec-1.1.0",
@@ -5320,7 +5320,7 @@ dependencies = [
  "serde",
  "serde_derive",
  "serde_json",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "walkdir",
  "yaml-rust",
 ]
@@ -5384,7 +5384,7 @@ dependencies = [
  "mockall 0.13.1",
  "scopeguard",
  "simplelog",
- "thiserror 2.0.27",
+ "thiserror 2.0.32",
  "winapi",
 ]
 
@@ -5518,11 +5518,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.27"
+version = "2.0.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6"
+checksum = "9e8694ddce8283bcba300341399ee0ec1700ca7765170f9b03f85e5ec829a35c"
 dependencies = [
- "thiserror-impl 2.0.27",
+ "thiserror-impl 2.0.32",
 ]
 
 [[package]]
@@ -5538,9 +5538,9 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.27"
+version = "2.0.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f"
+checksum = "dfb610aeb9fc84e5366be6490386efb0ea1525a3a194ddb143c6b2bfe6478a79"
 dependencies = [
  "proc-macro2",
  "quote",
