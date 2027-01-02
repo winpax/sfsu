@@ -81,7 +81,7 @@ git2 = "0.22"
 gix = { version = "0.91", features = [
 	"blocking-http-transport-reqwest-rust-tls",
 ] }
-gix-object = "0.67"
+gix-object = "0.68"
 globset = { version = "0.4", features = ["simd-accel"] }
 hashbrown = "0.17"
 human-panic = "2.0"
